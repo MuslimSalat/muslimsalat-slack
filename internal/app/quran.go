@@ -90,25 +90,25 @@ func (a *App) passageBlocks(ctx context.Context, surahs []quran.Surah, ref quran
 	}
 	blocks := []Block{Section(head)}
 	fallback := fmt.Sprintf("%s %s", s.NameEnglish, ref)
+	// The Arabic and the translation go in blocks of their own: Slack sets one text direction for
+	// a whole block from its first letter, so an English line after the Arabic would be laid out
+	// right to left.
 	for _, ay := range ayahs {
-		var sb strings.Builder
 		if t := ay.Text[ArabicEdition]; t != "" {
-			sb.WriteString(t + " ﴿" + arabicDigits(ay.Number) + "﴾")
+			blocks = append(blocks, Section(clipText(t+" ﴿"+arabicDigits(ay.Number)+"﴾", 2900, readURL)))
 		}
 		if t := ay.Text[tr]; t != "" && tr != ArabicEdition {
-			if sb.Len() > 0 {
-				sb.WriteString("\n")
-			}
+			var line string
 			if quran.IsRTL(tr) {
-				fmt.Fprintf(&sb, "%s ﴿%d﴾", t, ay.Number)
+				line = fmt.Sprintf("%s ﴿%d﴾", t, ay.Number)
 			} else {
-				fmt.Fprintf(&sb, "*%d.* %s", ay.Number, t)
+				line = fmt.Sprintf("*%d.* %s", ay.Number, t)
 			}
+			blocks = append(blocks, Section(clipText(line, 2900, readURL)))
 			if fallback == fmt.Sprintf("%s %s", s.NameEnglish, ref) {
 				fallback += ": " + clipText(t, 200, "")
 			}
 		}
-		blocks = append(blocks, Section(clipText(sb.String(), 2900, readURL)))
 	}
 	blocks = append(blocks, Context(Escape(ed.Label())+" · "+link(readURL, "globalquran.com")))
 	if nav {
@@ -213,5 +213,5 @@ func (a *App) quranStep(ctx context.Context, value string, forward bool) (*Reply
 	if err != nil {
 		return nil, err
 	}
-	return &Reply{Text: fallback, Blocks: blocks}, nil
+	return &Reply{Text: fallback, Blocks: blocks, Share: "/quran " + ref.String() + " " + p[3]}, nil
 }

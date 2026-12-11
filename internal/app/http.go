@@ -167,7 +167,8 @@ type interaction struct {
 		ID string `json:"id"`
 	} `json:"channel"`
 	Container struct {
-		Type string `json:"type"` // message, view
+		Type        string `json:"type"` // message, view
+		IsEphemeral bool   `json:"is_ephemeral"`
 	} `json:"container"`
 	ResponseURL string `json:"response_url"`
 	Actions     []struct {
@@ -295,9 +296,15 @@ func (a *App) act(ctx context.Context, in *interaction) {
 	case act.ActionID == "q_prev" || act.ActionID == "q_next":
 		rep, err := a.quranStep(ctx, value, act.ActionID == "q_next")
 		if err != nil {
-			rep = errorReply(err)
+			respond(errorReply(err), false)
+			return
 		}
-		respond(rep, true)
+		// keep the "Post in channel" button, unless the passage was already posted in the channel
+		m := rep.message(in.Container.IsEphemeral)
+		m.ReplaceOriginal = true
+		if err := a.Slack.Respond(ctx, in.ResponseURL, m); err != nil {
+			a.log().Info("respond", "err", err)
+		}
 	case act.ActionID == "share":
 		cmd, text, _ := strings.Cut(value, " ")
 		rep, err := a.Command(ctx, w, cmd, text, "")

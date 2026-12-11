@@ -406,7 +406,7 @@ func TestQuranAndPaging(t *testing.T) {
 
 	// ▶ moves on, across the end of a surah, in place of the message
 	p := action("U1", "q_next", "1|7|7|en.sahih")
-	p["container"] = map[string]string{"type": "message"}
+	p["container"] = map[string]any{"type": "message", "is_ephemeral": true}
 	p["response_url"] = "https://hooks.slack.com/actions/x"
 	e.interact(t, p)
 	wait()
@@ -415,7 +415,24 @@ func TestQuranAndPaging(t *testing.T) {
 	if !last.ReplaceOriginal {
 		t.Error("paging should replace the message")
 	}
-	must(t, dump(last), "Al-Baqarah 2:1", "[en.sahih 2:1]")
+	must(t, dump(last), "Al-Baqarah 2:1", "[en.sahih 2:1]", "/quran 2:1 en.sahih")
+
+	// the Arabic and the translation are blocks of their own (Slack lays a block out right to
+	// left when it starts with Arabic)
+	for _, b := range last.Blocks {
+		if s := dump(b); strings.Contains(s, "[quran-simple") && strings.Contains(s, "[en.sahih") {
+			t.Errorf("Arabic and translation share a block: %s", s)
+		}
+	}
+
+	// a passage already posted in the channel has no "Post in channel" button after paging
+	p["container"] = map[string]any{"type": "message", "is_ephemeral": false}
+	e.interact(t, p)
+	wait()
+	rs = e.sl.resps()
+	if s := dump(rs[len(rs)-1]); strings.Contains(s, "Post in channel") {
+		t.Errorf("a shared passage got a share button: %s", s)
+	}
 }
 
 func TestShareButtonPostsInChannel(t *testing.T) {
