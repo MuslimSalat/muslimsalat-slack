@@ -1,0 +1,44 @@
+{{template "head" .}}
+<h1>Privacy policy</h1>
+<p>Last updated {{.Updated}}. This covers the MuslimSalat app for Slack ("the app"), run by MuslimSalat.com and GlobalQuran.com. Contact: <a href="mailto:{{.Email}}">{{.Email}}</a>.</p>
+
+<h2>What the app keeps, and for how long</h2>
+<table>
+<tr><th>What</th><th>Why</th><th>Kept until</th></tr>
+<tr><td>Your workspace's ID and name, the app's bot token for it (encrypted with AES-256-GCM), the bot user ID, the granted scopes, and the ID of the person who installed it</td><td>To answer commands and post messages in that workspace</td><td>The app is uninstalled or its token is revoked: everything for the workspace is then deleted at once</td></tr>
+<tr><td>Your Slack user ID and the settings you choose: place (a city name or latitude,longitude), timetable method and Asr if you chose them, which prayers to be reminded of, notice and Ramadan options, language, clock, Hijri adjustment, whether reminders are on, and a pause end time</td><td>To send your reminders and answer your commands with your place</td><td>You change them, use <code>/salat off</code> and ask us to delete them, or the app is uninstalled</td></tr>
+<tr><td>Your Slack profile's time zone and locale (read with <code>users:read</code>)</td><td>Only as hints: to suggest your city and language before you choose them</td><td>Refreshed weekly; deleted with your other data</td></tr>
+<tr><td>Channel reminder and daily-verse settings: the channel ID, its place and options, and the ID of the person who set them</td><td>To post in that channel</td><td>Stopped with <code>/salat channel off</code>, <code>/salat verse off</code> or the Home tab, the app is removed from the channel, or uninstalled</td></tr>
+<tr><td>Cached prayer timetables, by place (not by person)</td><td>So reminders do not depend on the network at prayer time</td><td>About two months</td></tr>
+<tr><td>IDs of reminders already posted (workspace, person or channel, date, prayer)</td><td>So nothing is posted twice</td><td>72 hours</td></tr>
+<tr><td>Server logs: time, command name and workspace ID, and errors</td><td>To keep the service running</td><td>Rotated automatically by size and kept only briefly</td></tr>
+</table>
+
+<h2>What the app does not do</h2>
+<ul>
+<li>It does not read messages or channel history: it has no scope that allows that.</li>
+<li>It does not read email addresses, names, profile photos or member lists.</li>
+<li>It receives the text you type after a slash command (for example a city or "2:255"), uses it to answer, and does not store it.</li>
+<li>It does not sell, rent or share data, show ads, or use data to train AI models.</li>
+</ul>
+
+<h2>What is sent to other services</h2>
+<p>To answer, the app asks the MuslimSalat API (muslimsalat.com) for prayer times for a <b>place</b>, and the Global Quran API (globalquran.com) for Quran text. Your Slack identity is not sent to either. The app runs on our own server in a data centre operated by Vultr, behind Cloudflare. Messages are delivered by Slack.</p>
+
+<h2>Your choices and rights</h2>
+<ul>
+<li>See and change your settings in the app's Home tab at any time.</li>
+<li>Stop reminders with <code>/salat off</code> or the Home tab.</li>
+<li>To get a copy of your data, or to have it deleted, write to <a href="mailto:{{.Email}}">{{.Email}}</a> with your workspace and user ID; we answer within 2 business days and delete within 30 days. Uninstalling the app deletes your workspace's data automatically.</li>
+<li>If you are in the EU, UK or California you have the rights to access, correct, delete and port your data, and to object; write to the same address.</li>
+</ul>
+
+<h2>Security</h2>
+<p>Requests from Slack are checked with Slack's signing secret. Tokens are encrypted at rest and never logged. All traffic uses HTTPS (TLS 1.2 or later).</p>
+
+<h2>Children</h2>
+<p>The app is for Slack workspaces and is not directed at children under 13.</p>
+
+<h2>Changes</h2>
+<p>We will post changes here with a new date. Significant changes will be announced in the app's Home tab.</p>
+{{template "foot" .}}

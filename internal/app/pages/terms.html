@@ -1,0 +1,14 @@
+{{template "head" .}}
+<h1>Terms of use</h1>
+<p>Last updated {{.Updated}}. By adding MuslimSalat to a Slack workspace you agree to these terms.</p>
+<ul>
+<li><b>The service.</b> MuslimSalat for Slack is free. It shows prayer times, sends reminders and shows Quran text. It is provided as it is, without warranties, and may change or stop.</li>
+<li><b>Prayer times.</b> Times come from your local mosque's published timetable where MuslimSalat knows one, otherwise from a calculation method. Check with your mosque when it matters, especially for Ramadan and Eid, which follow local moon sighting. A reminder may be late or missing if Slack or our server is unavailable.</li>
+<li><b>Quran text.</b> Arabic text, translations and tafsir are served by Global Quran under the terms of their publishers. Translations are the translators' understanding of the meaning.</li>
+<li><b>Fair use.</b> Do not use the app to send spam, to overload it, or to break Slack's terms. We may stop serving a workspace that does.</li>
+<li><b>Your data.</b> Our <a href="/privacy">privacy policy</a> explains what is kept and how to delete it.</li>
+<li><b>Liability.</b> To the extent the law allows, MuslimSalat.com and GlobalQuran.com are not liable for any loss arising from use of the app.</li>
+<li><b>Source code.</b> The app is open source under the Apache 2.0 license: <a href="{{.Repo}}">{{.Repo}}</a>. The MuslimSalat and Global Quran names and logos are not part of that license.</li>
+<li><b>Contact.</b> <a href="mailto:{{.Email}}">{{.Email}}</a>.</li>
+</ul>
+{{template "foot" .}}

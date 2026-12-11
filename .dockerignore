@@ -1,0 +1,9 @@
+.git
+.github
+graphify-out
+.graphifyignore
+.obsidian
+CLAUDE.md
+*.db
+*.db-*
+data/

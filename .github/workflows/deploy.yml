@@ -1,0 +1,70 @@
+# Manual deploy (Actions › deploy › Run workflow) to the GQ server, the same server and Traefik network as the
+# MCP server. Secrets (Settings › Secrets and variables › Actions; or in an environment named "production"):
+#   SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS, SSH_USER, SSH_HOST          the server (the same values as the globalquran GitLab group)
+#   SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_SIGNING_SECRET, SLACK_APP_ID   from api.slack.com
+#   TOKEN_KEY                                                    encrypts the workspaces' tokens; never change it
+#   MUSLIMSALAT_SLACK_API_KEY, GLOBALQURAN_SLACK_API_KEY         the app's own keys (migration 000049)
+#   SUPPORT_EMAIL                                                optional
+name: deploy
+
+on:
+  workflow_dispatch:
+    inputs:
+      image:
+        description: "Image tag (a commit sha); empty: the commit this runs on"
+        required: false
+      mode:
+        description: "live, or off to remove the app"
+        required: true
+        default: live
+        type: choice
+        options: [live, off]
+
+permissions:
+  contents: read
+  packages: read
+
+concurrency: deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - name: SSH
+        run: |
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh
+          echo "${{ secrets.SSH_PRIVATE_KEY }}" | tr -d '\r' > ~/.ssh/id && chmod 600 ~/.ssh/id
+          echo "${{ secrets.SSH_KNOWN_HOSTS }}" >> ~/.ssh/known_hosts
+      - name: Deploy
+        env:
+          IMAGE: ghcr.io/muslimsalat/muslimsalat-slack:${{ inputs.image || github.sha }}
+          MODE: ${{ inputs.mode }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SLACK_CLIENT_ID: ${{ secrets.SLACK_CLIENT_ID }}
+          SLACK_CLIENT_SECRET: ${{ secrets.SLACK_CLIENT_SECRET }}
+          SLACK_SIGNING_SECRET: ${{ secrets.SLACK_SIGNING_SECRET }}
+          SLACK_APP_ID: ${{ secrets.SLACK_APP_ID }}
+          TOKEN_KEY: ${{ secrets.TOKEN_KEY }}
+          MUSLIMSALAT_SLACK_API_KEY: ${{ secrets.MUSLIMSALAT_SLACK_API_KEY }}
+          GLOBALQURAN_SLACK_API_KEY: ${{ secrets.GLOBALQURAN_SLACK_API_KEY }}
+          SUPPORT_EMAIL: ${{ secrets.SUPPORT_EMAIL }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REGISTRY_USER: ${{ github.actor }}
+        run: |
+          ssh_opts="-i $HOME/.ssh/id -o StrictHostKeyChecking=yes"
+          scp $ssh_opts deploy/deploy.sh "$SSH_USER@$SSH_HOST:/tmp/deploy_muslimsalat_slack.sh"
+          # the secrets go over SSH's standard input, never on a command line
+          {
+            for v in SLACK_CLIENT_ID SLACK_CLIENT_SECRET SLACK_SIGNING_SECRET SLACK_APP_ID TOKEN_KEY MUSLIMSALAT_SLACK_API_KEY GLOBALQURAN_SLACK_API_KEY SUPPORT_EMAIL REGISTRY_TOKEN REGISTRY_USER; do
+              printf 'export %s=%q\n' "$v" "${!v}"
+            done
+            if [ "$MODE" = off ]; then
+              printf 'bash /tmp/deploy_muslimsalat_slack.sh - off\n'
+            else
+              printf 'bash /tmp/deploy_muslimsalat_slack.sh %q live\n' "$IMAGE"
+            fi
+            printf 's=$?; rm -f /tmp/deploy_muslimsalat_slack.sh; exit $s\n'
+          } | ssh $ssh_opts "$SSH_USER@$SSH_HOST" bash -s

@@ -1,0 +1,22 @@
+{{template "head" .}}
+<h1>Support</h1>
+<p>Email <a href="mailto:{{.Email}}">{{.Email}}</a>, or open an issue on <a href="{{.Repo}}/issues">GitHub</a>. No account is needed. We reply within 2 business days.</p>
+
+<h2>Common questions</h2>
+<h3>How do I get reminders?</h3>
+<p>Open <b>MuslimSalat</b> under Apps in Slack's sidebar, go to the <b>Home</b> tab, set your city and click <b>Turn on reminders</b>. Or type <code>/salat place London</code> and then <code>/salat on</code>. Reminders arrive in your messages with MuslimSalat.</p>
+<h3>Whose times are these?</h3>
+<p>With the timetable left on <b>Automatic</b>, MuslimSalat uses your local mosque's own timetable where it knows one, otherwise your country's usual method. Every answer shows the name, for example "Times: Regent's Park Mosque". To use another method, choose it under <b>Change place</b> in the Home tab; Automatic is always one click away.</p>
+<h3>Can a channel get reminders for everyone?</h3>
+<p>Yes. In the channel, type <code>/salat channel</code>, pick the city and prayers, and save. For a private channel, add the app first with <code>/invite @MuslimSalat</code>. Stop with <code>/salat channel off</code>.</p>
+<h3>Can it play the adhan?</h3>
+<p>Slack does not let apps play sounds in a notification, so each reminder has a <b>Play the adhan</b> button. Your Slack notification settings decide the sound and whether reminders reach you during Do Not Disturb.</p>
+<h3>Ramadan started a day earlier or later where I live</h3>
+<p>Set the <b>Hijri adjustment</b> in the Home tab to +1 or −1 day. Ramadan reminders follow it.</p>
+<h3>I'm travelling</h3>
+<p>Change your city with <code>/salat place &lt;city&gt;</code>; reminders follow at once. Any command also takes a place, for example <code>/prayertimes Makkah</code>.</p>
+<h3>Pause reminders</h3>
+<p><b>Pause for today</b> is on every reminder and in the Home tab; they come back at midnight at your place. <code>/salat off</code> stops them.</p>
+<h3>Delete my data</h3>
+<p>Uninstalling the app deletes everything for your workspace. To delete only your own settings, write to <a href="mailto:{{.Email}}">{{.Email}}</a>. See the <a href="/privacy">privacy policy</a>.</p>
+{{template "foot" .}}

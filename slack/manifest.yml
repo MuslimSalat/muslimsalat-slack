@@ -1,0 +1,72 @@
+# The Slack app's manifest: paste it at https://api.slack.com/apps › Create New App › From an app manifest.
+# Every URL points at the live service, slack.muslimsalat.com.
+display_information:
+  name: MuslimSalat
+  description: Prayer times from your local mosque, reminders and the Quran.
+  background_color: "#173323"
+  long_description: "MuslimSalat brings prayer times you can trust into Slack, with a message when each prayer time begins and the Quran whenever you want it.\r\n\r\n• Your local mosque's own timetable: MuslimSalat matches your city to its mosque where it knows one (London follows Regent's Park Mosque, Manchester follows Manchester Central Mosque), otherwise your country's usual method. Every answer says whose times they are.\r\n• Reminders by direct message: choose the prayers, a notice before each, Ramadan Suhoor and Iftar, a Friday reminder to read Surah al-Kahf, and pause for a day. Each person uses their own city, so a team across time zones each gets their own times.\r\n• Channel reminders: /salat channel posts a reminder at each prayer in a team or mosque channel; /salat verse posts an ayah a day.\r\n• The Quran: /quran 2:255 shows the Arabic and one of 100+ translations, with buttons to keep reading.\r\n• /prayertimes, /nextprayer, /qibla, /ramadan and /hijri for any city.\r\n\r\nFree, no account to create, and open source. Run by MuslimSalat.com and GlobalQuran.com."
+features:
+  app_home:
+    home_tab_enabled: true
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: true
+  bot_user:
+    display_name: MuslimSalat
+    always_online: true
+  slash_commands:
+    - command: /prayertimes
+      url: https://slack.muslimsalat.com/slack/commands
+      description: Today's prayer times (or any day), from the local mosque
+      usage_hint: "[city] [tomorrow|friday|2027-02-08]"
+      should_escape: false
+    - command: /nextprayer
+      url: https://slack.muslimsalat.com/slack/commands
+      description: The next prayer and how long until it
+      usage_hint: "[city]"
+      should_escape: false
+    - command: /qibla
+      url: https://slack.muslimsalat.com/slack/commands
+      description: The Qibla direction from true north
+      usage_hint: "[city]"
+      should_escape: false
+    - command: /ramadan
+      url: https://slack.muslimsalat.com/slack/commands
+      description: Today's Suhoor and Iftar, or when Ramadan begins
+      usage_hint: "[city]"
+      should_escape: false
+    - command: /hijri
+      url: https://slack.muslimsalat.com/slack/commands
+      description: The Hijri date
+      usage_hint: "[date]"
+      should_escape: false
+    - command: /quran
+      url: https://slack.muslimsalat.com/slack/commands
+      description: Read the Quran in Arabic with a translation
+      usage_hint: "2:255 [translation] · 36 · (empty: today's verse)"
+      should_escape: false
+    - command: /salat
+      url: https://slack.muslimsalat.com/slack/commands
+      description: Help, your place and reminders, channel reminders
+      usage_hint: "help | place London | on | off | pause | test | channel | verse 7"
+      should_escape: false
+oauth_config:
+  redirect_urls:
+    - https://slack.muslimsalat.com/slack/oauth_redirect
+  scopes:
+    bot:
+      - commands
+      - chat:write
+      - users:read
+settings:
+  event_subscriptions:
+    request_url: https://slack.muslimsalat.com/slack/events
+    bot_events:
+      - app_home_opened
+      - app_uninstalled
+      - tokens_revoked
+  interactivity:
+    is_enabled: true
+    request_url: https://slack.muslimsalat.com/slack/interactions
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false
