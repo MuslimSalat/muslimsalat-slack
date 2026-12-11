@@ -28,6 +28,10 @@ const fastAnswer = 2300 * time.Millisecond
 
 // verified reads the body and checks Slack's signature. It answers 401 and returns nil when the check fails.
 func (a *App) verified(w http.ResponseWriter, r *http.Request) []byte {
+	if a.SigningSecret == "" {
+		http.Error(w, "not configured yet", http.StatusServiceUnavailable)
+		return nil
+	}
 	body, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
 	if err != nil {
 		http.Error(w, "bad body", http.StatusBadRequest)
@@ -568,6 +572,10 @@ func (a *App) checkState(state string) bool {
 
 // ServeInstall handles GET /slack/install: the direct install URL. It answers 302 to Slack's authorize page.
 func (a *App) ServeInstall(w http.ResponseWriter, r *http.Request) {
+	if a.ClientID == "" {
+		a.page(w, http.StatusServiceUnavailable, "failed", map[string]string{"Reason": "MuslimSalat for Slack opens very soon. Please try again in a little while."})
+		return
+	}
 	state := a.newState()
 	http.SetCookie(w, &http.Cookie{Name: stateCookie, Value: state, Path: "/slack", MaxAge: int(stateTTL.Seconds()),
 		HttpOnly: true, Secure: strings.HasPrefix(a.BaseURL, "https://"), SameSite: http.SameSiteLaxMode})

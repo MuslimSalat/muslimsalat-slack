@@ -49,14 +49,17 @@ func main() {
 }
 
 func run(log *slog.Logger) error {
+	if os.Getenv("TOKEN_KEY") == "" {
+		return errors.New("TOKEN_KEY must be set (openssl rand -hex 32)")
+	}
 	var missing []string
-	for _, v := range []string{"SLACK_CLIENT_ID", "SLACK_CLIENT_SECRET", "SLACK_SIGNING_SECRET", "TOKEN_KEY"} {
+	for _, v := range []string{"SLACK_CLIENT_ID", "SLACK_CLIENT_SECRET", "SLACK_SIGNING_SECRET"} {
 		if os.Getenv(v) == "" {
 			missing = append(missing, v)
 		}
 	}
-	if len(missing) > 0 {
-		return errors.New(strings.Join(missing, ", ") + " must be set")
+	if len(missing) > 0 { // the public pages still work; Slack's endpoints answer 503 until the app exists
+		log.Warn("Slack app not configured: requests from Slack are refused until these are set", "missing", strings.Join(missing, ", "))
 	}
 	seal, err := store.NewSealer(os.Getenv("TOKEN_KEY"))
 	if err != nil {

@@ -32,8 +32,11 @@ case "$MODE" in
   live) ;;
   *) echo "unknown mode: $MODE" >&2; exit 1 ;;
 esac
-for v in SLACK_CLIENT_ID SLACK_CLIENT_SECRET SLACK_SIGNING_SECRET TOKEN_KEY MUSLIMSALAT_SLACK_API_KEY GLOBALQURAN_SLACK_API_KEY; do
+for v in TOKEN_KEY MUSLIMSALAT_SLACK_API_KEY GLOBALQURAN_SLACK_API_KEY; do
   [ -n "${!v:-}" ] || { echo "$v is not set: refusing to deploy." >&2; exit 1; }
+done
+for v in SLACK_CLIENT_ID SLACK_CLIENT_SECRET SLACK_SIGNING_SECRET; do
+  [ -n "${!v:-}" ] || echo "warning: $v is not set: the pages work, Slack's requests are refused until it is." >&2
 done
 # Each service has its own key with its own prefix, so a wrong or inherited key can never be used by mistake.
 case "$MUSLIMSALAT_SLACK_API_KEY" in ms_slack_*) ;; *) echo "MUSLIMSALAT_SLACK_API_KEY does not look like the app's key (ms_slack_...); refusing." >&2; exit 1 ;; esac
@@ -53,9 +56,9 @@ env_file=$(mktemp)
 trap 'rm -f "$env_file"' EXIT
 chmod 600 "$env_file"
 {
-  echo "SLACK_CLIENT_ID=$SLACK_CLIENT_ID"
-  echo "SLACK_CLIENT_SECRET=$SLACK_CLIENT_SECRET"
-  echo "SLACK_SIGNING_SECRET=$SLACK_SIGNING_SECRET"
+  echo "SLACK_CLIENT_ID=${SLACK_CLIENT_ID:-}"
+  echo "SLACK_CLIENT_SECRET=${SLACK_CLIENT_SECRET:-}"
+  echo "SLACK_SIGNING_SECRET=${SLACK_SIGNING_SECRET:-}"
   echo "SLACK_APP_ID=${SLACK_APP_ID:-}"
   echo "TOKEN_KEY=$TOKEN_KEY"
   echo "BASE_URL=https://$HOST"
