@@ -226,6 +226,20 @@ Each app has its own SQLite database in `DATA_DIR`: `app.db` (MuslimSalat, also 
 
 It keeps no messages and no member lists, and it reads no history. See [the privacy policy](https://slack.muslimsalat.com/privacy).
 
+## Tested in Slack (11 and 12 December 2026)
+
+Both apps were installed with their own Add to Slack links in a real workspace and used there:
+
+- **MuslimSalat**: every command; the Home tab (place form, reminders on, prayers, notice, test reminder); the welcome
+  message; `/salat channel` in a private channel, including the "add me first" answer before the app was invited.
+  Real reminders arrived on the minute: a 20-minute notice and Fajr by DM (Mumbai, 23:54 and 00:14 UTC), and Fajr in
+  the channel (Karachi, 00:46 UTC).
+- **GlobalQuran**: `/quran` passages in English and French, ◀ ▶, `help`, `translations`, `daily` in a channel and by DM;
+  the Home tab (daily verse on, hour, translation menu, channel list); Post in channel; the daily verse in the channel
+  and by DM at 01:00 London time.
+- Found and fixed on the way: an English translation set right to left after the Arabic, the share button lost when
+  paging, and Post in channel, which now posts as the app (Slack ignores an in_channel response to a private answer).
+
 ## Run it
 
 | Variable | |
@@ -280,6 +294,31 @@ Traefik router for both hosts. DNS is the proxied `slack` A record of each domai
     command line.
 
 ## Listing text (Slack Marketplace)
+
+### Where the two Marketplace listings stand (12 December 2026)
+
+Both apps have public distribution on. In api.slack.com › Submit to Slack Marketplace, for each app:
+
+1. **App listing**: done. Name, icon, short and long description, categories (HR & Team Culture, Health & Wellness),
+   landing, privacy and support URLs, support email, English (U.S. and U.K.), Free, and the images in
+   [`slack/screenshots/`](slack/screenshots/) (real Slack screens in a 1600×1000 frame). No video yet.
+2. **Scopes**: done, with a reason for each scope; the install URL matches.
+3. **Security and compliance**: developer name and terms URL filled in. The rest is attested as "accurate and truthful"
+   in the owner's name, so it is left for the owner. Draft answers, all from the privacy policy:
+   - Headquarters country: the owner's.
+   - Data retention: installs and settings are kept until the app is uninstalled or the person asks; sent-reminder IDs
+     72 hours; cached timetables about two months; logs rotated by size.
+   - Archival/removal: uninstalling deletes the workspace's data at once; requests by email are answered within 2
+     business days and done within 30.
+   - Storage: SQLite on our own server; bot tokens encrypted with AES-256-GCM. Data center: Vultr (behind Cloudflare).
+   - Sub-processors: Vultr (hosting) and Cloudflare (proxy). LLM exposed to customers: no.
+   - HIPAA: no. Data deletion: email info@globalquran.com, or uninstall.
+   - SSO/SAML: not applicable (no accounts). Third-party auth needed: no. Security contact: info@globalquran.com.
+     Third-party services: the MuslimSalat API (muslimsalat.com) and the Global Quran API (api.globalquran.com).
+4. **Testing information** and 5. **Automated checks**: after step 3; the reviewer steps are below.
+
+Submitting also needs **10 active workspace installs** per app, and agreeing to the Slack Marketplace Agreement (the
+owner's step).
 
 ### MuslimSalat
 
