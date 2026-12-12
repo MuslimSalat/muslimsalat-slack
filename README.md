@@ -297,28 +297,21 @@ Traefik router for both hosts. DNS is the proxied `slack` A record of each domai
 
 ### Where the two Marketplace listings stand (12 December 2026)
 
-Both apps have public distribution on. In api.slack.com › Submit to Slack Marketplace, for each app:
+Both apps have public distribution on, and the Slack Marketplace Agreement is accepted. In api.slack.com › Submit to
+Slack Marketplace, for each app:
 
 1. **App listing**: done. Name, icon, short and long description, categories (HR & Team Culture, Health & Wellness),
    landing, privacy and support URLs, support email, English (U.S. and U.K.), Free, and the images in
-   [`slack/screenshots/`](slack/screenshots/) (real Slack screens in a 1600×1000 frame). No video yet.
+   [`slack/screenshots/`](slack/screenshots/) (real Slack screens in a 1600×1000 frame). No video.
 2. **Scopes**: done, with a reason for each scope; the install URL matches.
-3. **Security and compliance**: developer name and terms URL filled in. The rest is attested as "accurate and truthful"
-   in the owner's name, so it is left for the owner. Draft answers, all from the privacy policy:
-   - Headquarters country: the owner's.
-   - Data retention: installs and settings are kept until the app is uninstalled or the person asks; sent-reminder IDs
-     72 hours; cached timetables about two months; logs rotated by size.
-   - Archival/removal: uninstalling deletes the workspace's data at once; requests by email are answered within 2
-     business days and done within 30.
-   - Storage: SQLite on our own server; bot tokens encrypted with AES-256-GCM. Data center: Vultr (behind Cloudflare).
-   - Sub-processors: Vultr (hosting) and Cloudflare (proxy). LLM exposed to customers: no.
-   - HIPAA: no. Data deletion: email info@globalquran.com, or uninstall.
-   - SSO/SAML: not applicable (no accounts). Third-party auth needed: no. Security contact: info@globalquran.com.
-     Third-party services: the MuslimSalat API (muslimsalat.com) and the Global Quran API (api.globalquran.com).
-4. **Testing information** and 5. **Automated checks**: after step 3; the reviewer steps are below.
-
-Submitting also needs **10 active workspace installs** per app, and agreeing to the Slack Marketplace Agreement (the
-owner's step).
+3. **Security and compliance**: done. Developer MuslimSalat.com / GlobalQuran.com, headquarters United Kingdom,
+   data in Vultr's Los Angeles data center (United States) behind Cloudflare, retention and deletion as in the privacy
+   policy, sub-processors Vultr and Cloudflare, no LLM, not HIPAA, no SSO/SAML, no dedicated security team, no
+   disclosure or bounty program, security contact info@globalquran.com.
+4. **Testing information**: done except the contact phone number (required, the owner's). No account needed;
+   walkthrough at [`slack/review/`](slack/review/); updates go to the private channel #salat-quran-test.
+5. **Automated checks**, then **Submit**: after the phone number, and once each app has **10 active workspace
+   installs**.
 
 ### MuslimSalat
 
