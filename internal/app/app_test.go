@@ -31,6 +31,7 @@ type fakeSlack struct {
 	responses []slack.Message
 	tz        string
 	postErr   map[string]string // channel → Slack error code
+	shareErr  string            // the Slack error code an in_channel response gets
 	exchanged string
 }
 
@@ -87,6 +88,9 @@ func (f *fakeSlack) Exchange(_ context.Context, id, secret, code, redirect strin
 func (f *fakeSlack) Respond(_ context.Context, _ string, m slack.Message) error {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	if f.shareErr != "" && m.ResponseType == "in_channel" {
+		return &slack.Error{Method: "response_url", Code: f.shareErr}
+	}
 	f.responses = append(f.responses, m)
 	return nil
 }
@@ -453,6 +457,17 @@ func TestShareButtonPostsInChannel(t *testing.T) {
 		t.Fatalf("share responses %s", dump(rs))
 	}
 	must(t, dump(rs[0]), "Shared by \\u003c@U1\\u003e")
+
+	// where Slack refuses the post, the private answer stays and the person is told why
+	e.sl.shareErr = "channel_not_found"
+	e.interact(t, p)
+	wait()
+	rs = e.sl.resps()
+	last := rs[len(rs)-1]
+	if last.DeleteOriginal || last.ReplaceOriginal {
+		t.Errorf("the private answer was removed: %s", dump(rs))
+	}
+	must(t, last.Text, "can't post in this conversation", "/invite @GlobalQuran")
 }
 
 // ---------- reminders for a person ----------

@@ -329,7 +329,10 @@ func (a *App) act(ctx context.Context, in *interaction) {
 		m.ResponseType = "in_channel"
 		m.Blocks = append(m.Blocks, Context(fmt.Sprintf("Shared by <@%s> · `%s`", w.user.UserID, Escape(strings.TrimSpace(value)))))
 		if err := a.Slack.Respond(ctx, in.ResponseURL, m); err != nil {
+			// keep the private answer, and say why it could not be shared
 			a.log().Info("share", "err", err)
+			_ = a.Slack.Respond(ctx, in.ResponseURL, Message{ResponseType: "ephemeral", ReplaceOriginal: false,
+				Text: fmt.Sprintf("⚠️ I can't post in this conversation. In a channel, add me first with `/invite @%s`; a direct message between people does not allow apps to post.", a.Brand().Name)})
 			return
 		}
 		_ = a.Slack.Respond(ctx, in.ResponseURL, Message{DeleteOriginal: true})

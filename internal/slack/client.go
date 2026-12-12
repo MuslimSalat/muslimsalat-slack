@@ -230,8 +230,23 @@ func (c *Client) Respond(ctx context.Context, responseURL string, m Message) err
 		return err
 	}
 	defer resp.Body.Close()
-	io.Copy(io.Discard, resp.Body)
+	body, _ := io.ReadAll(io.LimitReader(resp.Body, 8<<10))
+	// Slack answers 200 even when it refuses the message: the refusal is in the body, {"ok":false,"error":"..."}
+	var r struct {
+		OK    *bool  `json:"ok"`
+		Error string `json:"error"`
+	}
+	if json.Unmarshal(body, &r) == nil && r.OK != nil && !*r.OK {
+		return &Error{Method: "response_url", Code: r.Error}
+	}
 	if resp.StatusCode != http.StatusOK {
+		code := strings.TrimSpace(string(body))
+		if len(code) > 80 || strings.ContainsAny(code, "<{") {
+			code = ""
+		}
+		if code != "" {
+			return &Error{Method: "response_url", Code: code}
+		}
 		return fmt.Errorf("response_url answered %d", resp.StatusCode)
 	}
 	return nil
