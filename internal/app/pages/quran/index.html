@@ -1,0 +1,47 @@
+{{template "head" .}}
+<section class="hero">
+<div>
+<h1>The Quran, right in Slack</h1>
+<p class="lead">Read any ayah in Arabic with one of 100+ translations in about 70 languages, keep reading with a click, share a passage in a channel, and get a verse of the day. From GlobalQuran.com. Free, with no account to create.</p>
+{{template "addbutton" .}}
+<p style="font-size:14px;color:var(--muted)">Asks only to add the <code>/quran</code> command, post its messages, and read your Slack time zone and language to pick your translation and the hour of your daily verse.</p>
+</div>
+<div class="mock">
+<div class="who">You</div><div><code>/quran 2:255</code></div>
+<div style="margin-top:10px" class="who">GlobalQuran <span class="t">APP</span></div>
+<div><b>Al-Baqarah 2:255</b> · البقرة</div>
+<div class="ar">اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ۚ لَا تَأْخُذُهُ سِنَةٌ وَلَا نَوْمٌ ﴿٢٥٥﴾</div>
+<div><b>255.</b> Allah - there is no deity except Him, the Ever-Living, the Sustainer of [all] existence. Neither drowsiness overtakes Him nor sleep…</div>
+<div class="t">Saheeh International (en) · globalquran.com</div>
+<div style="margin-top:8px"><code>◀ Previous</code> <code>Next ▶</code> <code>Post in channel</code></div>
+</div>
+</section>
+
+<div class="grid">
+<div class="card"><h3>📖 Read any passage</h3><code>/quran 2:255</code>, <code>/quran 2:255-257</code> (up to 10 ayahs) or <code>/quran 36</code> for the start of a surah. ◀ ▶ moves through the Quran in place.</div>
+<div class="card"><h3>🌐 100+ translations</h3>Saheeh International, Yusuf Ali, Jalandhry, Diyanet, Hamidullah, Bubenheim and many more in about 70 languages. Pick yours once in the Home tab, or add one to a command: <code>/quran 1:1 ur.jalandhry</code>.</div>
+<div class="card"><h3>☀️ A verse every day</h3>Turn on a daily verse in the app's Home tab and it arrives in your messages at the hour you choose, in your own time zone.</div>
+<div class="card"><h3>📣 For a channel</h3><code>/quran daily 7</code> in a team or community channel posts the verse of the day there every morning at 07:00, for everyone.</div>
+<div class="card"><h3>🤝 Share</h3>Answers are private to you, with a <b>Post in channel</b> button when you want to share a passage with others.</div>
+<div class="card"><h3>🕌 Prayer times too?</h3>Prayer times and reminders are in our other Slack app, <a href="https://slack.muslimsalat.com">MuslimSalat for Slack</a>. Install both, or just one.</div>
+</div>
+
+<h2>Get started in a minute</h2>
+<ol>
+<li>Click <b>Add to Slack</b> and allow it for your workspace.</li>
+<li>Type <code>/quran 2:255</code> in any conversation.</li>
+<li>Open <b>GlobalQuran</b> in Slack's sidebar (under Apps) and use its <b>Home</b> tab to choose your translation and turn on a daily verse.</li>
+</ol>
+{{template "addbutton" .}}
+
+<h2>Commands</h2>
+<table>
+<tr><td><code>/quran 2:255 [translation]</code></td><td>The Arabic and a translation, up to 10 ayahs, with ◀ ▶ to read on.</td></tr>
+<tr><td><code>/quran 36</code></td><td>The start of a surah.</td></tr>
+<tr><td><code>/quran</code></td><td>Today's verse.</td></tr>
+<tr><td><code>/quran translation ur.jalandhry</code></td><td>Your translation from now on. <code>/quran translations</code> lists them.</td></tr>
+<tr><td><code>/quran daily 7</code> · <code>/quran daily off</code></td><td>In a channel: the verse of the day there every day at 07:00. In a direct message: for you, in your messages with GlobalQuran.</td></tr>
+<tr><td><code>/quran help</code></td><td>All of the above.</td></tr>
+</table>
+<p>GlobalQuran for Slack is open source: <a href="{{.Repo}}">{{.Repo}}</a>.</p>
+{{template "foot" .}}

@@ -1,0 +1,43 @@
+{{template "head" .}}
+<h1>Privacy policy</h1>
+<p>Last updated {{.Updated}}. This covers the GlobalQuran app for Slack ("the app"), run by GlobalQuran.com. Contact: <a href="mailto:{{.Email}}">{{.Email}}</a>.</p>
+
+<h2>What the app keeps, and for how long</h2>
+<table>
+<tr><th>What</th><th>Why</th><th>Kept until</th></tr>
+<tr><td>Your workspace's ID and name, the app's bot token for it (encrypted with AES-256-GCM), the bot user ID, the granted scopes, and the ID of the person who installed it</td><td>To answer commands and post messages in that workspace</td><td>The app is uninstalled or its token is revoked: everything for the workspace is then deleted at once</td></tr>
+<tr><td>Your Slack user ID and the settings you choose: your translation and language</td><td>To answer <code>/quran</code> in your translation</td><td>You change them and ask us to delete them, or the app is uninstalled</td></tr>
+<tr><td>Your Slack profile's time zone and locale (read with <code>users:read</code>)</td><td>To pick a translation in your language before you choose one, to post your daily verse at the hour you chose in your own time zone, and to show the verse of the day for your date</td><td>Refreshed weekly; deleted with your other data</td></tr>
+<tr><td>Daily verse settings: the channel ID (or, for your own, your user ID), the hour and time zone, the translation, and for a channel the ID of the person who set it</td><td>To post the verse of the day</td><td>Stopped with <code>/quran daily off</code> or the Home tab, the app is removed from the channel, or uninstalled</td></tr>
+<tr><td>IDs of daily verses already posted (workspace, channel or person, date)</td><td>So nothing is posted twice</td><td>72 hours</td></tr>
+<tr><td>Server logs: time, command name and workspace ID, and errors</td><td>To keep the service running</td><td>Rotated automatically by size and kept only briefly</td></tr>
+</table>
+
+<h2>What the app does not do</h2>
+<ul>
+<li>It does not read messages or channel history: it has no scope that allows that.</li>
+<li>It does not read email addresses, names, profile photos or member lists.</li>
+<li>It receives the text you type after <code>/quran</code> (for example "2:255"), uses it to answer, and does not store it.</li>
+<li>It does not sell, rent or share data, show ads, or use data to train AI models.</li>
+</ul>
+
+<h2>What is sent to other services</h2>
+<p>To answer, the app asks the Global Quran API (globalquran.com) for the text of a passage in an edition. Your Slack identity is not sent to it. The app runs on our own server in a data centre operated by Vultr, behind Cloudflare. Messages are delivered by Slack.</p>
+
+<h2>Your choices and rights</h2>
+<ul>
+<li>See and change your settings in the app's Home tab at any time.</li>
+<li>Stop your daily verse with <code>/quran daily off</code> in a direct message, or in the Home tab.</li>
+<li>To get a copy of your data, or to have it deleted, write to <a href="mailto:{{.Email}}">{{.Email}}</a> with your workspace and user ID; we answer within 2 business days and delete within 30 days. Uninstalling the app deletes your workspace's data automatically.</li>
+<li>If you are in the EU, UK or California you have the rights to access, correct, delete and port your data, and to object; write to the same address.</li>
+</ul>
+
+<h2>Security</h2>
+<p>Requests from Slack are checked with Slack's signing secret. Tokens are encrypted at rest and never logged. All traffic uses HTTPS (TLS 1.2 or later).</p>
+
+<h2>Children</h2>
+<p>The app is for Slack workspaces and is not directed at children under 13.</p>
+
+<h2>Changes</h2>
+<p>We will post changes here with a new date. Significant changes will be announced in the app's Home tab.</p>
+{{template "foot" .}}

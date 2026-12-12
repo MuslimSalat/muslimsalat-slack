@@ -1,13 +1,17 @@
-# MuslimSalat for Slack
+# MuslimSalat and GlobalQuran for Slack
 
-**Prayer times from your local mosque's own timetable, a message at each prayer, and the Quran, in Slack.**
-Free and open source, with no account to create.
+Two Slack apps, each with its own name, icon, commands and listing, served by this one Go service:
 
-[**Add to Slack**](https://slack.muslimsalat.com/slack/install) · [slack.muslimsalat.com](https://slack.muslimsalat.com) · [muslimsalat.com](https://muslimsalat.com) · [globalquran.com](https://globalquran.com)
+| App | What it does | Install | Manifest |
+|---|---|---|---|
+| **MuslimSalat** | Prayer times from your local mosque's own timetable, a message at each prayer, Ramadan, the Qibla | [Add to Slack](https://slack.muslimsalat.com/slack/install) · [slack.muslimsalat.com](https://slack.muslimsalat.com) | [`slack/manifest.yml`](slack/manifest.yml) |
+| **GlobalQuran** | The Quran in Arabic with 100+ translations, read on with a click, share in a channel, a verse of the day | [Add to Slack](https://slack.globalquran.com/slack/install) · [slack.globalquran.com](https://slack.globalquran.com) | [`slack/globalquran-manifest.yml`](slack/globalquran-manifest.yml) |
+
+Free and open source, with no account to create. A workspace can install either app, or both.
 
 ---
 
-## What it does
+## MuslimSalat: what it does
 
 **For each person.** In the app's **Home** tab, set your city and click **Turn on reminders**. At each prayer time you get a direct
 message from MuslimSalat, for example "🕌 It's time for Dhuhr · 12:04 pm in London, UK". The message also says whose timetable it
@@ -20,8 +24,7 @@ is, and has a **Play the adhan** button and a **Pause for today** button. In the
 - set your language (39), a 12 or 24 hour clock, and a Hijri adjustment of ±2 days.
 
 **For a channel.** In a team or mosque channel, `/salat channel` opens a form with the place, prayers and options. The app then
-posts a reminder there at each prayer, for everyone, and says in the channel who turned it on. `/salat verse 7` posts one ayah a
-day at 07:00.
+posts a reminder there at each prayer, for everyone, and says in the channel who turned it on.
 
 | Command | What you get |
 |---|---|
@@ -30,8 +33,7 @@ day at 07:00.
 | `/qibla [place]` | Bearing from true north, the compass point, the distance to the Kaaba, and MuslimSalat's astrolabe compass. |
 | `/ramadan [place]` | During Ramadan: the day count, today's Suhoor end (Imsak and Fajr), Iftar and tomorrow's times. Before it: the expected start and the first day's times. |
 | `/hijri [date]` | The Hijri date, with your moon-sighting adjustment. |
-| `/quran 2:255 [translation]` | Arabic and a translation, up to 10 ayahs, with ◀ ▶ that read on into the next surah. `/quran 36` shows the start of a surah; `/quran` alone shows today's verse. |
-| `/salat` | Help, and settings in words: `place London`, `on`, `off`, `pause`, `resume`, `test`, `channel [off]`, `verse [hour\|off]`. |
+| `/salat` | Help, and settings in words: `place London`, `on`, `off`, `pause`, `resume`, `test`, `channel [off]`. |
 
 Answers are private to the person who asked (ephemeral). Each has a **Post in channel** button that shares the same answer
 with everyone.
@@ -39,6 +41,22 @@ with everyone.
 Without a place, a command uses your saved place. If you have none, it uses the city of your Slack profile's time zone and
 says so (for example "Using *London* from your Slack time zone"). Reminders are never sent to a guessed place. They wait until
 you choose one, and the place form is filled in with the time-zone city for you to confirm.
+
+## GlobalQuran: what it does
+
+One command, `/quran`, and a Home tab.
+
+| Command | What you get |
+|---|---|
+| `/quran 2:255 [translation]` | The Arabic and a translation, up to 10 ayahs, with ◀ ▶ that read on into the next surah. The Arabic and the translation are separate blocks, so each is laid out in its own direction. |
+| `/quran 36` · `/quran` | The start of a surah · today's verse (the date where you are). |
+| `/quran translation ur.jalandhry` · `/quran translations` | Your translation from now on · the list of translations by language. |
+| `/quran daily 7` · `/quran daily off` | In a channel: the verse of the day there every day at 07:00, on the clock of the person who set it. In a direct message: for you, in your messages with GlobalQuran. |
+| `/quran help` | All of the above. |
+
+**Home tab:** today's verse in your translation, a translation menu (every translation in your language, then the usual
+one of each other language), **Daily verse by direct message** with an hour menu (in your Slack time zone), and the
+channels that get a daily verse, each with **Stop**. Answers are private, with **Post in channel**, as in MuslimSalat.
 
 ## Research: what fits Slack best
 
@@ -94,10 +112,11 @@ every app.
 
 ### Commands and the daily verse
 
-Seven commands: `/prayertimes`, `/nextprayer`, `/qibla`, `/quran`, `/ramadan`, `/hijri` and `/salat`. Each answers within
-Slack's 3 seconds. If the API is slow, the app acknowledges at once and answers through `response_url`. The daily verse is
-the same ayah for every channel on a given date, from a fixed shuffle of all 6,236 ayahs, so one API call serves every
-channel. It is posted at a chosen hour of the channel's local time.
+MuslimSalat has six commands (`/prayertimes`, `/nextprayer`, `/qibla`, `/ramadan`, `/hijri`, `/salat`) and GlobalQuran one
+(`/quran`), so the two apps never claim the same command in a workspace that installs both. Each answers within Slack's 3
+seconds. If the API is slow, the app acknowledges at once and answers through `response_url`. The daily verse is the same ayah
+for everyone on a given date, from a fixed shuffle of all 6,236 ayahs, so one API call serves every channel. GlobalQuran has
+no place, so a daily verse is posted at the chosen hour of the time zone in the Slack profile of the person who set it.
 
 ### Islamic apps already in Slack, and where they fall short
 
@@ -116,7 +135,7 @@ What MuslimSalat does better, or that the others lack:
 1. **The local mosque's timetable.** No other Slack app has it. Every answer and reminder says whose times they are.
 2. **Reminders on the minute**, from cached timetables. Each reminder is posted exactly once (see "Reminders at scale").
 3. **Per-person places across time zones**, plus channel reminders with their own place.
-4. **The Quran**: 100+ translations in about 70 languages, ◀ ▶ reading and a daily verse. No listed Slack app has it.
+4. **The Quran**, as its own app (GlobalQuran): 100+ translations in about 70 languages, ◀ ▶ reading and a daily verse. No listed Slack app has it.
 5. **Ramadan done by the MuslimSalat rules.** Suhoor gets a reminder, never an adhan. Iftar is the Maghrib message
    relabelled, never a second message. It follows the Hijri date and a ±2 day moon-sighting adjustment.
 6. **Free and open source**, with no premium tier, and run on MuslimSalat's own servers.
@@ -146,7 +165,9 @@ gain here.
 ## How it works
 
 ```
-Slack ──HTTPS──▶ slack.muslimsalat.com ─┬─ /slack/commands      slash commands (3 s, else response_url)
+Slack ──HTTPS──▶ slack.muslimsalat.com  (MuslimSalat)  ┐ one container; the Host header picks the app,
+             └─▶ slack.globalquran.com  (GlobalQuran)  ┘ each with its own credentials, database and pages
+                                        ┌─ /slack/commands      slash commands (3 s, else response_url)
                                         ├─ /slack/interactions  buttons, menus, modals, Home tab
                                         ├─ /slack/events        app_home_opened, app_uninstalled, tokens_revoked
                                         └─ /slack/install, /slack/oauth_redirect   OAuth v2
@@ -194,6 +215,9 @@ handlers ──▶ cache ──▶ muslimsalat.com (v5 API)      scheduler (one 
 
 ### What it stores
 
+Each app has its own SQLite database in `DATA_DIR`: `app.db` (MuslimSalat, also the timetable cache) and `quran.db`
+(GlobalQuran). An install of one app knows nothing of the other.
+
 - Each workspace's install, with its token encrypted.
 - Each person's place and choices, and their Slack time zone and locale as hints.
 - Channel reminders and daily verses.
@@ -206,11 +230,12 @@ It keeps no messages and no member lists, and it reads no history. See [the priv
 
 | Variable | |
 |---|---|
-| `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET`, `SLACK_SIGNING_SECRET`, `SLACK_APP_ID` | From api.slack.com › your app › Basic Information |
+| `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET`, `SLACK_SIGNING_SECRET`, `SLACK_APP_ID` | The MuslimSalat app, from api.slack.com › Basic Information |
+| `QURAN_SLACK_CLIENT_ID`, `QURAN_SLACK_CLIENT_SECRET`, `QURAN_SLACK_SIGNING_SECRET`, `QURAN_SLACK_APP_ID` | The GlobalQuran app |
 | `TOKEN_KEY` | 32 random bytes as hex (`openssl rand -hex 32`). Encrypts the workspaces' tokens; never change it. |
 | `MUSLIMSALAT_API_KEY` | The app's MuslimSalat key (`ms_slack_…`), from migration `000049_muslimsalat_slack_keys` |
 | `GLOBALQURAN_API_KEY` | The app's Global Quran key (`gq_slack_…`), from the same migration |
-| `BASE_URL` | Default `https://slack.muslimsalat.com` |
+| `BASE_URL`, `QURAN_BASE_URL` | Default `https://slack.muslimsalat.com` and `https://slack.globalquran.com`; requests to any other host go to MuslimSalat |
 | `DATA_DIR` | Where the SQLite database and lock live (default `/data`) |
 | `PORT` | HTTP port (default 8080) |
 | `SUPPORT_EMAIL` | Shown on the pages (default info@globalquran.com) |
@@ -221,19 +246,21 @@ go test -race ./...                              # unit tests, with fakes for bo
 go test -tags live -run Live -v ./internal/app/  # the commands against the real APIs (no Slack needed)
 ```
 
-The Slack app is created from [`slack/manifest.yml`](slack/manifest.yml) at api.slack.com › Create New App › From an
-app manifest. Every URL in it points at slack.muslimsalat.com.
+Each Slack app is created from its manifest at api.slack.com › Create New App › From an app manifest:
+[`slack/manifest.yml`](slack/manifest.yml) (MuslimSalat, icon `slack/muslimsalat-icon.png`) and
+[`slack/globalquran-manifest.yml`](slack/globalquran-manifest.yml) (GlobalQuran, icon `slack/globalquran-icon.png`).
 
 ## Deploy
 
 It deploys like the MCP server and the Discord bot: the same server, the same `globalquran` Docker network, and its own
-Traefik host. DNS is the proxied `slack` A record in microservices `terraform/settings-dns.tf`.
+Traefik router for both hosts. DNS is the proxied `slack` A record of each domain in microservices
+`terraform/settings-dns.tf`.
 
 - **Dockerfile**: a multi-stage build, Alpine with `tzdata`, a non-root user, `/data` as a volume, and a health check.
 - **`deploy/deploy.sh IMAGE`**:
   1. Checks the keys' prefixes and `TOKEN_KEY`.
   2. Starts a trial container that serves requests only, and waits for its health check.
-  3. Starts the new container on `slack.muslimsalat.com` with the `muslimsalat-slack-data` volume.
+  3. Starts the new container on `slack.muslimsalat.com` and `slack.globalquran.com` with the `muslimsalat-slack-data` volume.
   4. Stops the old container once the new one is healthy.
   5. Confirms the new container has taken over the reminders.
 
@@ -254,7 +281,9 @@ Traefik host. DNS is the proxied `slack` A record in microservices `terraform/se
 
 ## Listing text (Slack Marketplace)
 
-**Name:** MuslimSalat · **Short description** (10 words or fewer): *Prayer times from your local mosque, reminders and the Quran.*
+### MuslimSalat
+
+**Name:** MuslimSalat · **Short description** (10 words or fewer): *Prayer times from your local mosque, with prayer reminders.*
 
 **Categories:** Lifestyle, Productivity (HR & Team Culture) · **Pricing:** Free
 
@@ -266,16 +295,38 @@ Traefik host. DNS is the proxied `slack` A record in microservices `terraform/se
 2. Open MuslimSalat › Home and click **Set your place** (try London, which follows Regent's Park Mosque).
 3. Click **Turn on reminders**, then **Send me a test reminder**. A sample arrives in the app's Messages tab, and real
    ones arrive at each prayer time.
-4. Try `/prayertimes Istanbul tomorrow`, `/nextprayer`, `/qibla`, `/ramadan`, `/hijri` and `/quran 2:255` (◀ ▶ to read
-   on), and **Post in channel**.
+4. Try `/prayertimes Istanbul tomorrow`, `/nextprayer`, `/qibla`, `/ramadan` and `/hijri`, and **Post in channel**.
 5. In a channel, `/invite @MuslimSalat`, then `/salat channel` and save; then `/salat channel off`.
 6. Uninstall: everything for the workspace is deleted at once.
 
 **Scopes, and why:**
 
-- `commands`: the seven slash commands.
+- `commands`: the six slash commands.
 - `chat:write`: post the reminders in the app's DM with each person who turned them on, and in channels it was added to.
 - `users:read`: read the person's time zone and locale, only to suggest their city and language.
+
+### GlobalQuran
+
+**Name:** GlobalQuran · **Short description** (10 words or fewer): *The Quran with 100+ translations and a daily verse.*
+
+**Categories:** Lifestyle, Productivity (HR & Team Culture) · **Pricing:** Free
+
+**Long description:** as in `display_information.long_description` of `slack/globalquran-manifest.yml`.
+
+**Test instructions for reviewers:**
+
+1. Install with the Add to Slack button; no outside account is needed.
+2. Type `/quran 2:255`; click ▶ to read on, then **Post in channel**.
+3. Open GlobalQuran › Home: choose another translation, then turn on **Daily verse by direct message** and pick an hour.
+4. Try `/quran 36`, `/quran`, `/quran 1:1 fr.hamidullah`, `/quran translations` and `/quran help`.
+5. In a channel, `/invite @GlobalQuran`, then `/quran daily 7`; then `/quran daily off`.
+6. Uninstall: everything for the workspace is deleted at once.
+
+**Scopes, and why:**
+
+- `commands`: the `/quran` command.
+- `chat:write`: post the daily verse in the app's DM with each person who turned it on, and in channels it was added to.
+- `users:read`: read the person's time zone and locale, only to pick their translation and the hour of their daily verse.
 
 ## License
 

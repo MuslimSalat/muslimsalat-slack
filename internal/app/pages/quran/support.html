@@ -1,0 +1,20 @@
+{{template "head" .}}
+<h1>Support</h1>
+<p>Email <a href="mailto:{{.Email}}">{{.Email}}</a>, or open an issue on <a href="{{.Repo}}/issues">GitHub</a>. No account is needed. We reply within 2 business days.</p>
+
+<h2>Common questions</h2>
+<h3>How do I read a passage?</h3>
+<p>Type <code>/quran 2:255</code> (surah 2, ayah 255), <code>/quran 2:255-257</code> for up to 10 ayahs, or <code>/quran 36</code> for the start of a surah. ◀ and ▶ move through the Quran in place. <code>/quran</code> alone shows today's verse.</p>
+<h3>How do I change the translation?</h3>
+<p>Choose it in the app's <b>Home</b> tab (open <b>GlobalQuran</b> under Apps in Slack's sidebar), or type <code>/quran translation ur.jalandhry</code>. <code>/quran translations</code> lists every translation. To use another one just once, add it to the command: <code>/quran 1:1 fr.hamidullah</code>.</p>
+<h3>Can I get a verse every day?</h3>
+<p>Yes. In the Home tab, turn on <b>Daily verse by direct message</b> and pick the hour; it follows your Slack time zone. Or type <code>/quran daily 7</code> in a direct message. Stop with <code>/quran daily off</code>.</p>
+<h3>Can a channel get the verse of the day?</h3>
+<p>Yes. In the channel, type <code>/quran daily 7</code> for 07:00 every day, on the clock of the person who set it. For a private channel, add the app first with <code>/invite @GlobalQuran</code>. Stop with <code>/quran daily off</code>.</p>
+<h3>Why is my answer only visible to me?</h3>
+<p>So that looking something up does not disturb a conversation. Click <b>Post in channel</b> to share it.</p>
+<h3>Prayer times?</h3>
+<p>Prayer times and reminders are in our other app, <a href="https://slack.muslimsalat.com">MuslimSalat for Slack</a>.</p>
+<h3>Delete my data</h3>
+<p>Uninstalling the app deletes everything for your workspace. To delete only your own settings, write to <a href="mailto:{{.Email}}">{{.Email}}</a>. See the <a href="/privacy">privacy policy</a>.</p>
+{{template "foot" .}}

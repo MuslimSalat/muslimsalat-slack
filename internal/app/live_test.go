@@ -39,8 +39,15 @@ func TestLive(t *testing.T) {
 		{"/quran", "2:255", "Al-Baqarah"},
 		{"/quran", "1:1-7 ur.jalandhry", "Al-Fatihah"},
 		{"/quran", "", "Verse of the day"},
+		{"/quran", "translations", "en.sahih"},
 	} {
-		rep, err := e.a.Command(ctx, w, c.cmd, c.text, "")
+		a := e.a
+		if c.cmd == "/quran" { // the GlobalQuran app
+			q := *e.a
+			q.Kind = KindQuran
+			a = &q
+		}
+		rep, err := a.Command(ctx, w, c.cmd, c.text, "")
 		if err != nil {
 			t.Errorf("%s %s: %v", c.cmd, c.text, err)
 			continue

@@ -130,7 +130,12 @@ type env struct {
 
 const secret = "signing-secret"
 
-func newEnv(t *testing.T) *env {
+func newEnv(t *testing.T) *env { t.Helper(); return newEnvKind(t, KindSalat) }
+
+// newQuranEnv is the GlobalQuran app.
+func newQuranEnv(t *testing.T) *env { t.Helper(); return newEnvKind(t, KindQuran) }
+
+func newEnvKind(t *testing.T, kind Kind) *env {
 	t.Helper()
 	seal, err := store.NewSealer(strings.Repeat("cd", 32))
 	if err != nil {
@@ -143,7 +148,7 @@ func newEnv(t *testing.T) *env {
 	t.Cleanup(func() { db.Close() })
 	e := &env{sl: &fakeSlack{tz: "Europe/London"}, api: fake.New(), db: db, now: time.Date(2027, 1, 8, 10, 0, 0, 0, time.UTC)} // a Friday, 10:00 in London
 	clock := func() time.Time { return e.now }
-	e.a = &App{Store: db, Times: prayer.NewService(e.api, db, clock), Quran: &fake.Quran{}, Slack: e.sl, NowFn: clock,
+	e.a = &App{Kind: kind, Store: db, Times: prayer.NewService(e.api, db, clock), Quran: &fake.Quran{}, Slack: e.sl, NowFn: clock,
 		Log: slog.New(slog.NewTextHandler(io.Discard, nil)), ClientID: "cid", ClientSecret: "csecret", SigningSecret: secret,
 		StateKey: []byte("state-key"), BaseURL: "https://slack.example", SupportEmail: "help@example.com"}
 	e.mux = http.NewServeMux()
@@ -304,7 +309,7 @@ func TestOAuthInstall(t *testing.T) {
 
 	// a forged state is refused, and nothing is exchanged
 	req := httptest.NewRequest(http.MethodGet, "/slack/oauth_redirect?code=good-code&state=forged", nil)
-	req.AddCookie(&http.Cookie{Name: stateCookie, Value: "forged"})
+	req.AddCookie(&http.Cookie{Name: "ms_slack_state", Value: "forged"})
 	w = httptest.NewRecorder()
 	e.mux.ServeHTTP(w, req)
 	if w.Code != http.StatusBadRequest || e.sl.exchanged != "" {
@@ -393,7 +398,7 @@ func TestQiblaRamadanHijri(t *testing.T) {
 }
 
 func TestQuranAndPaging(t *testing.T) {
-	e := newEnv(t)
+	e := newQuranEnv(t)
 	e.install(t)
 	out := e.command(t, "U1", "C1", "/quran", "2:255")
 	must(t, out, "Al-Baqarah 2:255", "[quran-simple 2:255]", "[en.sahih 2:255]", "q_next", "globalquran.com")
@@ -436,7 +441,7 @@ func TestQuranAndPaging(t *testing.T) {
 }
 
 func TestShareButtonPostsInChannel(t *testing.T) {
-	e := newEnv(t)
+	e := newQuranEnv(t)
 	e.install(t)
 	p := action("U1", "share", "/quran 1:1")
 	p["container"] = map[string]string{"type": "message"}
@@ -615,13 +620,12 @@ func TestChannelReminders(t *testing.T) {
 	}
 	must(t, e.command(t, "U1", "D1", "/salat", "channel"), "Run `/salat channel` in the channel")
 
-	must(t, e.command(t, "U1", "C9", "/salat", "verse 6"), "Done")
-	vs, _ := e.db.Verses("T1")
-	if len(vs) != 1 || vs[0].Hour != 6 || vs[0].Place != "London" {
-		t.Errorf("verses %+v", vs)
+	// the daily verse and the Quran are in the GlobalQuran app now
+	must(t, e.command(t, "U1", "C9", "/salat", "verse 6"), "GlobalQuran", "/quran daily 7")
+	must(t, e.command(t, "U1", "C9", "/quran", "2:255"), "GlobalQuran", "slack.globalquran.com")
+	if vs, _ := e.db.Verses("T1"); len(vs) != 0 {
+		t.Errorf("MuslimSalat saved a daily verse: %+v", vs)
 	}
-	must(t, e.command(t, "U1", "C9", "/salat", "verse 25"), "0 to 23")
-	must(t, e.command(t, "U1", "C9", "/salat", "verse off"), "stopped")
 }
 
 // ---------- reminder messages ----------
@@ -734,3 +738,113 @@ func (s slowTimes) Window(ctx context.Context, k prayer.Key, from, to time.Time)
 }
 
 var _ = fmt.Sprint
+
+// ---------- the GlobalQuran app ----------
+
+func TestQuranAppCommands(t *testing.T) {
+	e := newQuranEnv(t)
+	e.install(t)
+	must(t, e.command(t, "U1", "C1", "/quran", "help"), "GlobalQuran", "/quran daily 7", "/quran translation")
+	must(t, e.command(t, "U1", "C1", "/prayertimes", ""), "Unknown command", "/quran help")
+
+	// the translation is kept, and used from then on
+	must(t, e.command(t, "U1", "C1", "/quran", "translations"), "`en.sahih`", "`ur.jalandhry`")
+	must(t, e.command(t, "U1", "C1", "/quran", "translation xx.nothing"), "don't know the translation")
+	must(t, e.command(t, "U1", "C1", "/quran", "translation ur.jalandhry"), "Fateh Muhammad Jalandhry")
+	must(t, e.command(t, "U1", "C1", "/quran", "1:1"), "[ur.jalandhry 1:1]")
+
+	// a daily verse in a channel, on the clock of the person who set it
+	must(t, e.command(t, "U1", "C9", "/quran", "daily 6"), "Done", "/quran daily off")
+	must(t, e.sl.lastPost().Text, "<@U1> set the verse of the day to be posted here every day at 06:00 (Europe/London)")
+	vs, _ := e.db.Verses("T1")
+	if len(vs) != 1 || vs[0].ChannelID != "C9" || vs[0].Hour != 6 || vs[0].Place != "tz:Europe/London" || vs[0].Translation != "ur.jalandhry" {
+		t.Fatalf("verses %+v", vs)
+	}
+	must(t, e.command(t, "U1", "C9", "/quran", "daily 25"), "0 to 23")
+	e.sl.postErr = map[string]string{"C8": "not_in_channel"}
+	must(t, e.command(t, "U1", "C8", "/quran", "daily"), "/invite @GlobalQuran")
+	if vs, _ := e.db.Verses("T1"); len(vs) != 1 {
+		t.Errorf("a channel the app cannot post in was saved: %+v", vs)
+	}
+
+	// in a direct message it is the person's own, posted in their messages with the app
+	must(t, e.command(t, "U1", "D1", "/quran", "daily"), "every day at 07:00")
+	if v, ok := e.a.personalVerse(&who{team: store.Team{ID: "T1"}, user: store.User{UserID: "U1"}}); !ok || v.Hour != 7 {
+		t.Errorf("personal verse %+v %v", v, ok)
+	}
+	must(t, e.command(t, "U1", "C9", "/quran", "daily off"), "in_channel", "stopped")
+	must(t, e.command(t, "U1", "D1", "/quran", "daily off"), "Your daily verse has stopped")
+	if vs, _ := e.db.Verses("T1"); len(vs) != 0 {
+		t.Errorf("verses left %+v", vs)
+	}
+}
+
+func TestQuranAppHomeTab(t *testing.T) {
+	e := newQuranEnv(t)
+	e.install(t)
+	e.signed(t, "/slack/events", "application/json", `{"type":"event_callback","team_id":"T1","event":{"type":"app_home_opened","user":"U1","tab":"home"}}`)
+	wait()
+	home := e.sl.home("U1")
+	must(t, home, "GlobalQuran", "Verse of the day", "[en.sahih", "qhome_tr", "Daily verse by direct message: off", "/quran daily 7")
+	if strings.Contains(home, "Set your place") || strings.Contains(home, "prayer") {
+		t.Errorf("the Quran app's Home tab shows prayer times: %s", home)
+	}
+	sel := func(id, v string) {
+		e.interact(t, map[string]any{"type": "block_actions", "team": map[string]string{"id": "T1"}, "user": map[string]string{"id": "U1"},
+			"container": map[string]string{"type": "view"}, "actions": []any{map[string]any{"action_id": id, "selected_option": map[string]string{"value": v}}}})
+		wait()
+	}
+	e.interact(t, action("U1", "qhome_daily_on", ""))
+	wait()
+	must(t, e.sl.home("U1"), "Daily verse by direct message: on", "07:00 (Europe/London)")
+	must(t, e.sl.lastPost().Text, "Your daily verse is on")
+	sel("qhome_hour", "21")
+	sel("qhome_tr", "tr.diyanet")
+	vs, _ := e.db.Verses("T1")
+	if len(vs) != 1 || vs[0].ChannelID != "U1" || vs[0].Hour != 21 || vs[0].Translation != "tr.diyanet" {
+		t.Fatalf("personal verse %+v", vs)
+	}
+	if u, _ := e.db.User("T1", "U1"); u.Prefs.Translation != "tr.diyanet" {
+		t.Errorf("translation %q", u.Prefs.Translation)
+	}
+	must(t, e.sl.home("U1"), "21:00", "[tr.diyanet")
+	e.interact(t, action("U1", "qhome_daily_off", ""))
+	wait()
+	must(t, e.sl.home("U1"), "Daily verse by direct message: off")
+
+	// a channel's daily verse is listed, and can be stopped from here
+	_ = e.db.SaveVerse(store.Verse{TeamID: "T1", ChannelID: "C5", Hour: 8, Place: "tz:Asia/Karachi"})
+	e.interact(t, action("U1", "qhome_verse_stop", "C5"))
+	wait()
+	if vs, _ := e.db.Verses("T1"); len(vs) != 0 {
+		t.Errorf("channel verse not stopped: %+v", vs)
+	}
+}
+
+func TestQuranAppInstallAndPages(t *testing.T) {
+	e := newQuranEnv(t)
+	w := httptest.NewRecorder()
+	e.mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/slack/install", nil))
+	state := w.Result().Cookies()[0]
+	if state.Name != "gq_slack_state" {
+		t.Errorf("cookie %q", state.Name)
+	}
+	req := httptest.NewRequest(http.MethodGet, "/slack/oauth_redirect?code=good-code&state="+url.QueryEscape(state.Value), nil)
+	req.AddCookie(state)
+	w = httptest.NewRecorder()
+	e.mux.ServeHTTP(w, req)
+	must(t, w.Body.String(), "GlobalQuran is installed")
+	wait()
+	must(t, e.sl.lastPost().Text, "GlobalQuran is installed")
+	for path, want := range map[string]string{"/": "/quran 2:255", "/privacy": "GlobalQuran", "/terms": "GlobalQuran", "/support": "/quran daily"} {
+		w := httptest.NewRecorder()
+		e.mux.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+		if w.Code != http.StatusOK {
+			t.Errorf("%s: %d", path, w.Code)
+		}
+		must(t, w.Body.String(), want, "globalquran.com/img/icons/icon-192.png")
+		if strings.Contains(w.Body.String(), "/salat") {
+			t.Errorf("%s mentions /salat", path)
+		}
+	}
+}

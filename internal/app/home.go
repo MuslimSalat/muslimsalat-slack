@@ -133,7 +133,7 @@ func localMidnight(now time.Time, loc *time.Location) time.Time {
 func (a *App) homeBlocks(ctx context.Context, w *who) []Block {
 	u, lang, now := w.user, w.lang, a.now()
 	p := u.Prefs
-	blocks := []Block{Header("🕌 MuslimSalat · prayer times & Quran")}
+	blocks := []Block{Header("🕌 MuslimSalat · prayer times")}
 
 	var t *prayer.Times
 	if p.Place == "" {
@@ -227,13 +227,13 @@ func (a *App) homeBlocks(ctx context.Context, w *who) []Block {
 			Select("home_lang", "Language", langs, pick(langs, curLang)),
 			Select("home_clock", "Clock", clocks, pick(clocks, cur)),
 			Select("home_hijri", "Hijri adjustment", hij, pick(hij, strconv.Itoa(p.HijriAdjust)))),
-		Context("Language changes prayer names, dates and the Quran translation. The Hijri adjustment follows your local moon sighting, and moves Ramadan with it."))
+		Context("Language changes prayer names and dates. The Hijri adjustment follows your local moon sighting, and moves Ramadan with it."))
 
 	// channel reminders
 	blocks = append(blocks, Divider(), Section("*📣 Channel reminders*\nIn a team or mosque channel, type `/salat channel` to post a reminder there at each prayer, for everyone in it. "+
-		"`/salat verse` posts one ayah a day. Add MuslimSalat to a private channel first (`/invite @MuslimSalat`)."))
+		"Add MuslimSalat to a private channel first (`/invite @MuslimSalat`)."))
 	chans, _ := a.Store.Channels(w.team.ID)
-	verses, _ := a.Store.Verses(w.team.ID)
+	verses, _ := a.Store.Verses(w.team.ID) // set before the Quran moved to the GlobalQuran app
 	shown := 0
 	for _, c := range chans {
 		if shown == 12 {
@@ -254,10 +254,9 @@ func (a *App) homeBlocks(ctx context.Context, w *who) []Block {
 	// commands
 	blocks = append(blocks, Divider(),
 		Section("*Commands*\n`/prayertimes` today or `/prayertimes Istanbul tomorrow` · `/nextprayer` · `/qibla` · `/ramadan` · `/hijri`\n"+
-			"`/quran 2:255` with ◀ ▶ to read on · `/quran 36` · `/quran` for today's verse · `/quran 1:1 ur.jalandhry` for another translation\n"+
 			"`/salat` for help and settings"),
-		Context(link(SiteURL, "muslimsalat.com")+" · "+link(QuranSite, "globalquran.com")+" · "+link(a.BaseURL+"/support", "Support")+" · "+
-			link(a.BaseURL+"/privacy", "Privacy")+" · Free and open source"))
+		Context(link(SiteURL, "muslimsalat.com")+" · "+link(a.BaseURL+"/support", "Support")+" · "+
+			link(a.BaseURL+"/privacy", "Privacy")+" · Free and open source · The Quran: "+link("https://slack.globalquran.com", "GlobalQuran for Slack")))
 	if len(blocks) > 100 {
 		blocks = blocks[:100]
 	}
@@ -266,7 +265,13 @@ func (a *App) homeBlocks(ctx context.Context, w *who) []Block {
 
 // publishHome refreshes a person's Home tab (after any change, so the toggles show the new state).
 func (a *App) publishHome(ctx context.Context, w *who) {
-	if err := a.Slack.PublishHome(ctx, w.team.Token, w.user.UserID, a.homeBlocks(ctx, w)); err != nil {
+	var blocks []Block
+	if a.isQuran() {
+		blocks = a.quranHomeBlocks(ctx, w)
+	} else {
+		blocks = a.homeBlocks(ctx, w)
+	}
+	if err := a.Slack.PublishHome(ctx, w.team.Token, w.user.UserID, blocks); err != nil {
 		a.log().Warn("views.publish", "team", w.team.ID, "err", err)
 	}
 }

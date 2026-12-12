@@ -1,17 +1,20 @@
 #!/bin/bash
-# Deploys the MuslimSalat Slack app on the GQ server as its own Traefik service on slack.muslimsalat.com, beside
-# the MCP server and the Discord bot (muslimsalat-discord/deploy/deploy.sh), in the same way.
+# Deploys the two Slack apps, MuslimSalat (slack.muslimsalat.com) and GlobalQuran (slack.globalquran.com), on the
+# GQ server as one Traefik service, beside the MCP server and the Discord bot (muslimsalat-discord/deploy/deploy.sh),
+# in the same way. The container tells the two apps apart by host name.
 #
 #   deploy.sh IMAGE      starts the new container beside the running one, waits until it is healthy,
 #                        then stops the old one (no downtime: both answer Slack for a few seconds, and the
 #                        reminders move to the new one when the old one releases the lock in /data)
 #   deploy.sh - off      removes the app's containers (its data volume is kept)
 #
-# It touches nothing of muslimsalat.com's own routes: the host rule is exactly slack.muslimsalat.com.
+# It touches nothing of muslimsalat.com's or globalquran.com's own routes: the host rule is exactly the two
+# slack. host names.
 # Needs on the server: the globalquran network.
 # Environment (from GitHub Actions secrets, or by hand from /root/.config/muslimsalat-slack.env:
 #   set -a; . /root/.config/muslimsalat-slack.env; set +a; bash deploy.sh muslimsalat-slack:<sha>):
-#   SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_SIGNING_SECRET, SLACK_APP_ID   from api.slack.com (Basic Information)
+#   SLACK_CLIENT_ID, SLACK_CLIENT_SECRET, SLACK_SIGNING_SECRET, SLACK_APP_ID   the MuslimSalat app, from api.slack.com
+#   QURAN_SLACK_CLIENT_ID, QURAN_SLACK_CLIENT_SECRET, QURAN_SLACK_SIGNING_SECRET, QURAN_SLACK_APP_ID   the GlobalQuran app
 #   TOKEN_KEY                      32 random bytes as hex (openssl rand -hex 32): encrypts the workspaces' tokens.
 #                                  Never change it: stored installs would no longer open.
 #   MUSLIMSALAT_SLACK_API_KEY      the app's MuslimSalat key (ms_slack_...), sent as X-API-Key
@@ -23,6 +26,7 @@ IMAGE=${1:?image}
 MODE=${2:-live}
 NAME=muslimsalat-slack
 HOST=${SLACK_HOST:-slack.muslimsalat.com}
+QURAN_HOST=${QURAN_SLACK_HOST:-slack.globalquran.com}
 VOLUME=${NAME}-data
 APP_LABEL=com.muslimsalat.app=$NAME
 running() { docker ps -aq --filter "label=$APP_LABEL"; }
@@ -35,7 +39,7 @@ esac
 for v in TOKEN_KEY MUSLIMSALAT_SLACK_API_KEY GLOBALQURAN_SLACK_API_KEY; do
   [ -n "${!v:-}" ] || { echo "$v is not set: refusing to deploy." >&2; exit 1; }
 done
-for v in SLACK_CLIENT_ID SLACK_CLIENT_SECRET SLACK_SIGNING_SECRET; do
+for v in SLACK_CLIENT_ID SLACK_CLIENT_SECRET SLACK_SIGNING_SECRET QURAN_SLACK_CLIENT_ID QURAN_SLACK_CLIENT_SECRET QURAN_SLACK_SIGNING_SECRET; do
   [ -n "${!v:-}" ] || echo "warning: $v is not set: the pages work, Slack's requests are refused until it is." >&2
 done
 # Each service has its own key with its own prefix, so a wrong or inherited key can never be used by mistake.
@@ -60,8 +64,13 @@ chmod 600 "$env_file"
   echo "SLACK_CLIENT_SECRET=${SLACK_CLIENT_SECRET:-}"
   echo "SLACK_SIGNING_SECRET=${SLACK_SIGNING_SECRET:-}"
   echo "SLACK_APP_ID=${SLACK_APP_ID:-}"
+  echo "QURAN_SLACK_CLIENT_ID=${QURAN_SLACK_CLIENT_ID:-}"
+  echo "QURAN_SLACK_CLIENT_SECRET=${QURAN_SLACK_CLIENT_SECRET:-}"
+  echo "QURAN_SLACK_SIGNING_SECRET=${QURAN_SLACK_SIGNING_SECRET:-}"
+  echo "QURAN_SLACK_APP_ID=${QURAN_SLACK_APP_ID:-}"
   echo "TOKEN_KEY=$TOKEN_KEY"
   echo "BASE_URL=https://$HOST"
+  echo "QURAN_BASE_URL=https://$QURAN_HOST"
   echo "MUSLIMSALAT_API_KEY=$MUSLIMSALAT_SLACK_API_KEY"
   echo "MUSLIMSALAT_API_URL=https://muslimsalat.com"
   echo "GLOBALQURAN_API_KEY=$GLOBALQURAN_SLACK_API_KEY"
@@ -89,7 +98,7 @@ if [ -z "$ok" ]; then
 fi
 docker rm -f "$NAME-next" >/dev/null
 
-rule="Host(\`$HOST\`)"
+rule="Host(\`$HOST\`) || Host(\`$QURAN_HOST\`)"
 labels=(--label "$APP_LABEL" --label traefik.enable=true --label "traefik.http.services.$NAME.loadbalancer.server.port=8080")
 for ep in web websecure; do
   labels+=(--label "traefik.http.routers.$NAME-$ep.rule=$rule" --label "traefik.http.routers.$NAME-$ep.entrypoints=$ep" --label "traefik.http.routers.$NAME-$ep.service=$NAME")
@@ -120,7 +129,7 @@ fi
 # the new container now holds the lock and posts the reminders
 for _ in $(seq 1 15); do
   if docker exec "$new" curl -fs http://localhost:8080/health | grep -q '"reminders_here":true'; then
-    echo "$NAME is running as $new on $HOST and posts the reminders"; exit 0
+    echo "$NAME is running as $new on $HOST and $QURAN_HOST and posts the reminders"; exit 0
   fi
   sleep 2
 done

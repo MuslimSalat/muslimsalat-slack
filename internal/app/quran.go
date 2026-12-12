@@ -61,8 +61,10 @@ func (a *App) cmdQuran(ctx context.Context, w *who, text string) (*Reply, error)
 	}
 	title := ""
 	if daily {
-		ref = quran.DailyRef(a.now(), surahs)
-		title = "📖 Verse of the day · " + w.lang.Date(a.now())
+		_, loc := zoneOf(w) // the day where the person is
+		today := a.now().In(loc)
+		ref = quran.DailyRef(today, surahs)
+		title = "📖 Verse of the day · " + w.lang.Date(today)
 	}
 	blocks, fallback, err := a.passageBlocks(ctx, surahs, ref, tr, title, true)
 	if err != nil {

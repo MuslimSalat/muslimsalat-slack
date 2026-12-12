@@ -35,10 +35,11 @@ func (a *App) helpReply(w *who) *Reply {
 		place = "Your place: *" + Escape(w.user.Prefs.Place) + "*."
 	}
 	blocks := []Block{
-		Section("🕌 *MuslimSalat* — prayer times from your *local mosque's own timetable* where there is one (otherwise your country's usual method), a message at each prayer, and the Quran.\n" + place + " " + status),
+		Section("🕌 *MuslimSalat* — prayer times from your *local mosque's own timetable* where there is one (otherwise your country's usual method), and a message at each prayer.\n" + place + " " + status),
 		Section("*Your reminders*\n`/salat place London` saves your city (or `51.5074,-0.1278`)\n`/salat on` · `/salat off` · `/salat pause` (until midnight) · `/salat test`\nEverything else, prayer by prayer, is in the app's *Home* tab."),
-		Section("*For a channel* (run it in the channel)\n`/salat channel` posts a reminder there at each prayer, for everyone · `/salat channel off`\n`/salat verse 7` posts an ayah every day at 07:00 · `/salat verse off`"),
-		Section("*Look up*\n`/prayertimes [place] [tomorrow|friday|2027-02-08]` · `/nextprayer` · `/qibla` · `/ramadan` · `/hijri`\n`/quran 2:255` · `/quran 2:255-257 ur.jalandhry` · `/quran 36` · `/quran` (today's verse)"),
+		Section("*For a channel* (run it in the channel)\n`/salat channel` posts a reminder there at each prayer, for everyone · `/salat channel off`"),
+		Section("*Look up*\n`/prayertimes [place] [tomorrow|friday|2027-02-08]` · `/nextprayer` · `/qibla` · `/ramadan` · `/hijri`"),
+		Context("The Quran, with a daily verse, is in our other Slack app: " + link("https://slack.globalquran.com", "GlobalQuran for Slack") + "."),
 	}
 	els := []Block{Button("open_place", "Set my place", "", "primary")}
 	if hl := a.homeLink(w); hl != "" {
@@ -122,7 +123,10 @@ func (a *App) cmdSalat(ctx context.Context, w *who, text, triggerID string) (*Re
 		}
 		return nil, a.openChannelModal(ctx, w, triggerID, rest)
 	case "verse":
-		return a.cmdVerse(ctx, w, rest)
+		if strings.ToLower(strings.TrimSpace(rest)) == "off" { // a daily verse set before the Quran moved apps
+			return a.cmdVerse(ctx, w, rest)
+		}
+		return nil, uerr("The daily verse is in our Quran app now: add GlobalQuran at https://slack.globalquran.com, then run `/quran daily 7` in the channel.")
 	}
 	return nil, uerr("I don't know `/salat %s`. Type `/salat` for help.", Escape(sub))
 }
@@ -307,7 +311,7 @@ func (a *App) cmdVerse(ctx context.Context, w *who, rest string) (*Reply, error)
 	err := a.Slack.PostMessage(ctx, w.team.Token, Message{Channel: w.channel,
 		Text: fmt.Sprintf("📖 <@%s> set a verse of the Quran to be posted here every day at %02d:00 (%s).", w.user.UserID, hour, zone)})
 	if err != nil {
-		return nil, notInChannel(err)
+		return nil, a.notInChannel(err)
 	}
 	tr := w.user.Prefs.Translation
 	if err := a.Store.SaveVerse(store.Verse{TeamID: w.team.ID, ChannelID: w.channel, Hour: hour, Place: place, Translation: tr, Lang: w.user.Prefs.Lang}); err != nil {
@@ -318,10 +322,10 @@ func (a *App) cmdVerse(ctx context.Context, w *who, rest string) (*Reply, error)
 }
 
 // notInChannel explains why the app could not post in a channel.
-func notInChannel(err error) error {
+func (a *App) notInChannel(err error) error {
 	switch Code(err) {
 	case "not_in_channel", "channel_not_found":
-		return uerr("I can't post in this channel yet. Add me first with `/invite @MuslimSalat`, then run the command again.")
+		return uerr("I can't post in this channel yet. Add me first with `/invite @%s`, then run the command again.", a.Brand().Name)
 	case "is_archived":
 		return uerr("This channel is archived.")
 	case "restricted_action", "restricted_action_read_only_channel":

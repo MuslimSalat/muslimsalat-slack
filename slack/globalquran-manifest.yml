@@ -1,0 +1,43 @@
+# The GlobalQuran Slack app's manifest: paste it at https://api.slack.com/apps › Create New App › From an app
+# manifest. Every URL points at the live service, slack.globalquran.com (the same server as MuslimSalat's app,
+# which tells the two apart by host name). The prayer times app has its own: manifest.yml.
+display_information:
+  name: GlobalQuran
+  description: The Quran in Arabic with 100+ translations, and a verse of the day.
+  background_color: "#0f3d3e"
+  long_description: "GlobalQuran brings the Quran into Slack: read any ayah in Arabic with one of 100+ translations in about 70 languages, keep reading with a click, share a passage with your team, and get a verse of the day.\r\n\r\n• /quran 2:255 shows the Arabic with your translation; /quran 2:255-257 shows up to 10 ayahs, /quran 36 the start of a surah, and /quran alone today's verse. ◀ ▶ move through the Quran in place.\r\n• 100+ translations: Saheeh International, Yusuf Ali, Jalandhry, Diyanet, Hamidullah, Bubenheim and many more. Choose yours once in the Home tab, or add one to a command: /quran 1:1 ur.jalandhry.\r\n• A verse every day: turn it on in the Home tab and the verse of the day arrives in your messages at the hour you choose, in your own time zone.\r\n• For a channel: /quran daily 7 posts the verse of the day there every morning at 07:00, for everyone.\r\n• Answers are private to you, with a Post in channel button to share.\r\n\r\nFree, no account to create, and open source. Run by GlobalQuran.com. For prayer times and reminders, add our other app, MuslimSalat."
+features:
+  app_home:
+    home_tab_enabled: true
+    messages_tab_enabled: true
+    messages_tab_read_only_enabled: true
+  bot_user:
+    display_name: GlobalQuran
+    always_online: true
+  slash_commands:
+    - command: /quran
+      url: https://slack.globalquran.com/slack/commands
+      description: Read the Quran in Arabic with a translation
+      usage_hint: "2:255 [translation] · 36 · daily 7 · translation ur.jalandhry · help"
+      should_escape: false
+oauth_config:
+  redirect_urls:
+    - https://slack.globalquran.com/slack/oauth_redirect
+  scopes:
+    bot:
+      - commands
+      - chat:write
+      - users:read
+settings:
+  event_subscriptions:
+    request_url: https://slack.globalquran.com/slack/events
+    bot_events:
+      - app_home_opened
+      - app_uninstalled
+      - tokens_revoked
+  interactivity:
+    is_enabled: true
+    request_url: https://slack.globalquran.com/slack/interactions
+  org_deploy_enabled: false
+  socket_mode_enabled: false
+  token_rotation_enabled: false

@@ -2,7 +2,7 @@
 <section class="hero">
 <div>
 <h1>Prayer times from your local mosque, right in Slack</h1>
-<p class="lead">Get a message from MuslimSalat when each prayer time begins, follow Ramadan, find the Qibla, and read the Quran in 100+ translations. Free, with no account to create.</p>
+<p class="lead">Get a message from MuslimSalat when each prayer time begins, follow Ramadan, and find the Qibla. Free, with no account to create.</p>
 {{template "addbutton" .}}
 <p style="font-size:14px;color:var(--muted)">Asks only to add slash commands, post its messages, and read your Slack time zone to suggest your city.</p>
 </div>
@@ -10,17 +10,17 @@
 <div class="who">MuslimSalat <span class="t">APP 12:04 PM</span></div>
 <div>🕌 <b>It's time for Dhuhr</b> · <b>12:04 pm</b> in London, UK</div>
 <div class="t">Times: Regent's Park Mosque (London Central Mosque) · muslimsalat.com</div>
-<div style="margin-top:12px" class="who">You</div><div><code>/quran 2:255</code></div>
-<div style="margin-top:6px">اللَّهُ لَا إِلَٰهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ ﴿٢٥٥﴾<br><b>255.</b> Allah - there is no deity except Him, the Ever-Living, the Sustainer of existence…</div>
+<div style="margin-top:12px" class="who">You</div><div><code>/nextprayer</code></div>
+<div style="margin-top:6px">⏳ <b>Asr</b> at <b>2:01 pm</b>, in 1 hour 57 min · London, UK</div>
 </div>
 </section>
 
 <div class="grid">
 <div class="card"><h3>🕌 Your local mosque's timetable</h3>MuslimSalat matches your city to its mosque where it knows one: London follows Regent's Park Mosque, Manchester follows Manchester Central Mosque. Elsewhere it uses your country's usual method. Every answer says whose times they are.</div>
 <div class="card"><h3>🔔 A message at each prayer</h3>Turn on reminders in the app's Home tab: pick the prayers, a notice beforehand, and pause for a day when you need to. Each person uses their own city, so a team across time zones each gets their own times.</div>
-<div class="card"><h3>📣 Channel reminders</h3>In a team or mosque channel, <code>/salat channel</code> posts a reminder there at each prayer, for everyone. <code>/salat verse</code> adds one ayah a day.</div>
+<div class="card"><h3>📣 Channel reminders</h3>In a team or mosque channel, <code>/salat channel</code> posts a reminder there at each prayer, for everyone, with the city and prayers you choose.</div>
 <div class="card"><h3>🌙 Ramadan</h3>A Suhoor reminder before Imsak, Iftar at Maghrib, the day count, and an adjustment for local moon sighting. It turns on by itself.</div>
-<div class="card"><h3>📖 The Quran</h3><code>/quran 2:255</code> shows the Arabic with a translation, with ◀ ▶ to keep reading. 100+ translations in about 70 languages, from Global Quran.</div>
+<div class="card"><h3>📖 The Quran</h3>The Quran has its own Slack app: <a href="https://slack.globalquran.com">GlobalQuran for Slack</a>, with 100+ translations and a daily verse. Install both, or just one.</div>
 <div class="card"><h3>🧭 And the rest</h3><code>/prayertimes</code> for any day or city, <code>/nextprayer</code>, <code>/qibla</code> with a compass, <code>/hijri</code>, and a Friday reminder to read Surah al-Kahf.</div>
 </div>
 
@@ -39,8 +39,7 @@
 <tr><td><code>/qibla [place]</code></td><td>The direction of the Kaaba from true north, on a compass.</td></tr>
 <tr><td><code>/ramadan [place]</code></td><td>Today's Suhoor and Iftar, or when Ramadan begins.</td></tr>
 <tr><td><code>/hijri [date]</code></td><td>The Hijri date.</td></tr>
-<tr><td><code>/quran 2:255 [translation]</code></td><td>Arabic and a translation, up to 10 ayahs, with ◀ ▶. <code>/quran</code> alone is today's verse.</td></tr>
-<tr><td><code>/salat</code></td><td>Help, and settings in words: <code>place</code>, <code>on</code>, <code>off</code>, <code>pause</code>, <code>test</code>, <code>channel</code>, <code>verse</code>.</td></tr>
+<tr><td><code>/salat</code></td><td>Help, and settings in words: <code>place</code>, <code>on</code>, <code>off</code>, <code>pause</code>, <code>test</code>, <code>channel</code>.</td></tr>
 </table>
 <p>Answers are private to you, with a button to post them in the channel. MuslimSalat is open source: <a href="{{.Repo}}">{{.Repo}}</a>.</p>
 {{template "foot" .}}

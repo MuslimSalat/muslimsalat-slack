@@ -1,5 +1,5 @@
-// Package app is the MuslimSalat Slack app: slash commands, the App Home tab, modals, OAuth installs, Slack
-// events, and the reminder messages the scheduler posts.
+// Package app is the two Slack apps, MuslimSalat (prayer times and reminders) and GlobalQuran (the Quran):
+// slash commands, the App Home tab, modals, OAuth installs, Slack events, and the messages the scheduler posts.
 package app
 
 import (
@@ -43,8 +43,9 @@ type Slack interface {
 	Respond(ctx context.Context, responseURL string, m slack.Message) error
 }
 
-// App holds everything the handlers share.
+// App holds everything the handlers of one Slack app share.
 type App struct {
+	Kind   Kind // KindSalat (the default) or KindQuran
 	Store  *store.Store
 	Times  Times
 	Quran  Quran
@@ -57,7 +58,7 @@ type App struct {
 	ClientSecret  string
 	SigningSecret string
 	StateKey      []byte // signs the OAuth state
-	BaseURL       string // https://slack.muslimsalat.com
+	BaseURL       string // https://slack.muslimsalat.com or https://slack.globalquran.com
 	AppID         string // for "open in Slack" links; also learned from installs
 	SupportEmail  string
 	Version       string
@@ -163,7 +164,7 @@ func (a *App) load(ctx context.Context, teamID, userID, channel string) (*who, e
 		return nil, err
 	}
 	if !ok {
-		return nil, uerr("MuslimSalat is not installed in this workspace any more. Add it again at %s.", a.BaseURL)
+		return nil, uerr("%s is not installed in this workspace any more. Add it again at %s.", a.Brand().Name, a.BaseURL)
 	}
 	u, err := a.Store.User(teamID, userID)
 	if err != nil {

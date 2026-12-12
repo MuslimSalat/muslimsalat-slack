@@ -341,6 +341,29 @@ func TestDailyVerse(t *testing.T) {
 	}
 }
 
+// The GlobalQuran app has no place: a daily verse follows a time zone, without asking for a timetable.
+func TestDailyVerseInATimeZone(t *testing.T) {
+	api := fake.New()
+	from := utc("2027-03-27 00:00")
+	vs := []store.Verse{
+		{TeamID: "T", ChannelID: "U1", Hour: 7, Place: "tz:Europe/London"},
+		{TeamID: "T", ChannelID: "C2", Hour: 21, Place: "tz:Asia/Karachi"},
+		{TeamID: "T", ChannelID: "C3", Hour: 9, Place: "tz:Not/AZone"}, // falls back to UTC
+	}
+	res := Plan(context.Background(), service(api, from, nil), nil, vs, from, from.Add(48*time.Hour))
+	for id, want := range map[string]string{
+		"T:U1:2027-03-27:verse": "2027-03-27 07:00", "T:U1:2027-03-28:verse": "2027-03-28 06:00", // London's clocks go forward
+		"T:C2:2027-03-27:verse": "2027-03-27 16:00", "T:C3:2027-03-27:verse": "2027-03-27 09:00",
+	} {
+		if e, ok := find(res.Events, id); !ok || !e.At.Equal(utc(want)) {
+			t.Errorf("%s = %v %v, want %s", id, e.At.UTC(), ok, want)
+		}
+	}
+	if api.Calls("") != 0 {
+		t.Errorf("a time zone verse fetched %d timetables", api.Calls(""))
+	}
+}
+
 // ---------- the runner ----------
 
 type sink struct {

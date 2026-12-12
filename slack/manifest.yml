@@ -1,10 +1,11 @@
-# The Slack app's manifest: paste it at https://api.slack.com/apps › Create New App › From an app manifest.
-# Every URL points at the live service, slack.muslimsalat.com.
+# The MuslimSalat Slack app's manifest: paste it at https://api.slack.com/apps › Create New App › From an app
+# manifest (or App Manifest, for the existing app). Every URL points at the live service, slack.muslimsalat.com.
+# The Quran app has its own: globalquran-manifest.yml.
 display_information:
   name: MuslimSalat
-  description: Prayer times from your local mosque, reminders and the Quran.
+  description: Prayer times from your local mosque, with a reminder at each prayer.
   background_color: "#173323"
-  long_description: "MuslimSalat brings prayer times you can trust into Slack, with a message when each prayer time begins and the Quran whenever you want it.\r\n\r\n• Your local mosque's own timetable: MuslimSalat matches your city to its mosque where it knows one (London follows Regent's Park Mosque, Manchester follows Manchester Central Mosque), otherwise your country's usual method. Every answer says whose times they are.\r\n• Reminders by direct message: choose the prayers, a notice before each, Ramadan Suhoor and Iftar, a Friday reminder to read Surah al-Kahf, and pause for a day. Each person uses their own city, so a team across time zones each gets their own times.\r\n• Channel reminders: /salat channel posts a reminder at each prayer in a team or mosque channel; /salat verse posts an ayah a day.\r\n• The Quran: /quran 2:255 shows the Arabic and one of 100+ translations, with buttons to keep reading.\r\n• /prayertimes, /nextprayer, /qibla, /ramadan and /hijri for any city.\r\n\r\nFree, no account to create, and open source. Run by MuslimSalat.com and GlobalQuran.com."
+  long_description: "MuslimSalat brings prayer times you can trust into Slack, with a message when each prayer time begins.\r\n\r\n• Your local mosque's own timetable: MuslimSalat matches your city to its mosque where it knows one (London follows Regent's Park Mosque, Manchester follows Manchester Central Mosque), otherwise your country's usual method. Every answer says whose times they are.\r\n• Reminders by direct message: choose the prayers, a notice before each, Ramadan Suhoor and Iftar, a Friday reminder to read Surah al-Kahf, and pause for a day. Each person uses their own city, so a team across time zones each gets their own times.\r\n• Channel reminders: /salat channel posts a reminder at each prayer in a team or mosque channel, for everyone.\r\n• Ramadan: a Suhoor reminder before Imsak, Iftar at Maghrib, and an adjustment for local moon sighting.\r\n• /prayertimes, /nextprayer, /qibla (with a compass), /ramadan and /hijri for any city and day.\r\n\r\nFree, no account to create, and open source. Run by MuslimSalat.com. For the Quran, add our other app, GlobalQuran."
 features:
   app_home:
     home_tab_enabled: true
@@ -39,15 +40,10 @@ features:
       description: The Hijri date
       usage_hint: "[date]"
       should_escape: false
-    - command: /quran
-      url: https://slack.muslimsalat.com/slack/commands
-      description: Read the Quran in Arabic with a translation
-      usage_hint: "2:255 [translation] · 36 · (empty: today's verse)"
-      should_escape: false
     - command: /salat
       url: https://slack.muslimsalat.com/slack/commands
       description: Help, your place and reminders, channel reminders
-      usage_hint: "help | place London | on | off | pause | test | channel | verse 7"
+      usage_hint: "help | place London | on | off | pause | test | channel"
       should_escape: false
 oauth_config:
   redirect_urls:

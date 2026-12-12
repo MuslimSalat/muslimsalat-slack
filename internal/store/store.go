@@ -100,12 +100,13 @@ type Channel struct {
 	CreatedBy string
 }
 
-// Verse posts one ayah a day in a channel at an hour of a place's local time.
+// Verse posts one ayah a day at an hour of a place's local time, in a channel or (ChannelID a user ID) in the
+// app's DM with a person.
 type Verse struct {
 	TeamID      string
 	ChannelID   string
 	Hour        int
-	Place       string // whose clock the hour is on; empty: UTC
+	Place       string // whose clock the hour is on: a place, or "tz:Europe/London"; empty: UTC
 	Translation string
 	Lang        string
 }

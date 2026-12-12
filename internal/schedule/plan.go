@@ -13,6 +13,7 @@ import (
 	"context"
 	"fmt"
 	"sort"
+	"strings"
 	"time"
 
 	"github.com/MuslimSalat/muslimsalat-slack/internal/prayer"
@@ -109,7 +110,12 @@ func Plan(ctx context.Context, src Source, subs []store.Sub, verses []store.Vers
 	}
 	for _, v := range verses {
 		loc, place := time.UTC, ""
-		if v.Place != "" {
+		if zone, ok := strings.CutPrefix(v.Place, "tz:"); ok {
+			// the GlobalQuran app has no place: its daily verse follows a time zone
+			if l, err := time.LoadLocation(zone); err == nil {
+				loc = l
+			}
+		} else if v.Place != "" {
 			if t, err := window(prayer.Key{Place: v.Place}); err == nil {
 				loc, place = t.Loc, t.Info.Name
 			}

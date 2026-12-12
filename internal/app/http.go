@@ -74,6 +74,12 @@ func errorReply(err error) *Reply {
 // Command runs one slash command (also used by the "Post in channel" button and tests).
 func (a *App) Command(ctx context.Context, w *who, command, text, triggerID string) (*Reply, error) {
 	text = strings.TrimSpace(text)
+	if a.isQuran() {
+		if command == "/quran" {
+			return a.quranCommand(ctx, w, text)
+		}
+		return nil, uerr("Unknown command %s. GlobalQuran answers `/quran`; `/quran help` lists what it does.", Escape(command))
+	}
 	switch command {
 	case "/prayertimes", "/salah", "/prayer":
 		return a.cmdPrayerTimes(ctx, w, text)
@@ -86,7 +92,7 @@ func (a *App) Command(ctx context.Context, w *who, command, text, triggerID stri
 	case "/hijri":
 		return a.cmdHijri(ctx, w, text)
 	case "/quran":
-		return a.cmdQuran(ctx, w, text)
+		return nil, uerr("The Quran has its own Slack app, GlobalQuran: add it at https://slack.globalquran.com.")
 	case "/salat":
 		return a.cmdSalat(ctx, w, text, triggerID)
 	}
@@ -266,6 +272,13 @@ func (a *App) act(ctx context.Context, in *interaction) {
 	w, err := a.load(ctx, in.teamID(), in.User.ID, in.Channel.ID)
 	if err != nil {
 		a.log().Info("action from an unknown workspace", "err", err)
+		return
+	}
+	if strings.HasPrefix(act.ActionID, "qhome_") && a.isQuran() {
+		if err := a.quranHomeAction(ctx, w, act.ActionID, value); err != nil {
+			_ = a.Slack.PostMessage(ctx, w.team.Token, Message{Channel: w.user.UserID, Text: "⚠️ " + friendly(err)})
+		}
+		a.publishHome(ctx, w)
 		return
 	}
 	respond := func(rep *Reply, replace bool) {
@@ -455,7 +468,7 @@ func (a *App) submit(ctx context.Context, in *interaction) map[string]any {
 		note := fmt.Sprintf("🔔 <@%s> turned on prayer reminders in this channel: %s in *%s*. Times: %s. Stop with `/salat channel off`.",
 			w.user.UserID, prayersText(w.lang, ch.Prefs.Prayers), Escape(name), Escape(by))
 		if err := a.Slack.PostMessage(ctx, w.team.Token, Message{Channel: channel, Text: note}); err != nil {
-			return viewErrors("place", friendly(notInChannel(err)))
+			return viewErrors("place", friendly(a.notInChannel(err)))
 		}
 		if err := a.Store.SaveChannel(ch); err != nil {
 			return viewErrors("place", friendly(err))
@@ -542,7 +555,6 @@ func (a *App) forgetTeam(team, why string) {
 
 // ---------- OAuth v2 install ----------
 
-const stateCookie = "ms_slack_state"
 const stateTTL = 10 * time.Minute
 
 func (a *App) redirectURI() string { return a.BaseURL + "/slack/oauth_redirect" }
@@ -580,11 +592,11 @@ func (a *App) checkState(state string) bool {
 // ServeInstall handles GET /slack/install: the direct install URL. It answers 302 to Slack's authorize page.
 func (a *App) ServeInstall(w http.ResponseWriter, r *http.Request) {
 	if a.ClientID == "" {
-		a.page(w, http.StatusServiceUnavailable, "failed", map[string]string{"Reason": "MuslimSalat for Slack opens very soon. Please try again in a little while."})
+		a.page(w, http.StatusServiceUnavailable, "failed", map[string]string{"Reason": a.Brand().Name + " for Slack opens very soon. Please try again in a little while."})
 		return
 	}
 	state := a.newState()
-	http.SetCookie(w, &http.Cookie{Name: stateCookie, Value: state, Path: "/slack", MaxAge: int(stateTTL.Seconds()),
+	http.SetCookie(w, &http.Cookie{Name: a.Brand().Cookie, Value: state, Path: "/slack", MaxAge: int(stateTTL.Seconds()),
 		HttpOnly: true, Secure: strings.HasPrefix(a.BaseURL, "https://"), SameSite: http.SameSiteLaxMode})
 	http.Redirect(w, r, a.AuthorizeURL(state), http.StatusFound)
 }
@@ -597,12 +609,12 @@ func (a *App) ServeOAuthRedirect(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	state := q.Get("state")
-	c, err := r.Cookie(stateCookie)
+	c, err := r.Cookie(a.Brand().Cookie)
 	if state == "" || err != nil || c.Value != state || !a.checkState(state) {
 		a.page(w, http.StatusBadRequest, "failed", map[string]string{"Reason": "The install link expired or was opened in another browser. Please start again."})
 		return
 	}
-	http.SetCookie(w, &http.Cookie{Name: stateCookie, Value: "", Path: "/slack", MaxAge: -1})
+	http.SetCookie(w, &http.Cookie{Name: a.Brand().Cookie, Value: "", Path: "/slack", MaxAge: -1})
 	ctx, cancel := context.WithTimeout(r.Context(), 15*time.Second)
 	defer cancel()
 	acc, err := a.Slack.Exchange(ctx, a.ClientID, a.ClientSecret, q.Get("code"), a.redirectURI())
@@ -637,14 +649,19 @@ func (a *App) ServeOAuthRedirect(w http.ResponseWriter, r *http.Request) {
 		if err != nil {
 			return
 		}
-		_ = a.Slack.PostMessage(bg, t.Token, Message{Channel: acc.AuthedUser.ID, Text: "Assalamu alaikum! MuslimSalat is installed.",
+		welcome := Message{Text: "Assalamu alaikum! MuslimSalat is installed.",
 			Blocks: []Block{
 				Section("*Assalamu alaikum! MuslimSalat is installed.* 🕌\nIt follows your *local mosque's own timetable* wherever it knows one.\n" +
 					"1. Set your place, then turn on reminders: you'll get a message here at each prayer time.\n" +
 					"2. In a team or mosque channel, `/salat channel` posts reminders there for everyone.\n" +
-					"3. `/prayertimes`, `/nextprayer`, `/qibla`, `/ramadan`, `/hijri` and `/quran 2:255` work anywhere."),
+					"3. `/prayertimes`, `/nextprayer`, `/qibla`, `/ramadan` and `/hijri` work anywhere."),
 				Actions("welcome", Button("open_place", "Set my place", "", "primary")),
-			}})
+			}}
+		if a.isQuran() {
+			welcome = quranWelcome()
+		}
+		welcome.Channel = acc.AuthedUser.ID
+		_ = a.Slack.PostMessage(bg, t.Token, welcome)
 		a.publishHome(bg, who)
 	}()
 	a.page(w, http.StatusOK, "installed", map[string]string{"Team": t.Name, "Open": fmt.Sprintf("https://slack.com/app_redirect?app=%s&team=%s", url.QueryEscape(acc.AppID), url.QueryEscape(t.ID))})
@@ -656,7 +673,7 @@ func (a *App) Health(leader bool, pending int) (map[string]any, error) {
 		return nil, err
 	}
 	st, _ := a.Store.Stats()
-	return map[string]any{"ok": true, "version": a.Version, "reminders_here": leader, "pending": pending, "teams": st["teams"]}, nil
+	return map[string]any{"ok": true, "app": a.Brand().Name, "version": a.Version, "reminders_here": leader, "pending": pending, "teams": st["teams"]}, nil
 }
 
 var _ schedule.Sender = (*Sender)(nil)
