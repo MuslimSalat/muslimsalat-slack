@@ -326,16 +326,26 @@ func (a *App) act(ctx context.Context, in *interaction) {
 			return
 		}
 		m := rep.message(false)
-		m.ResponseType = "in_channel"
 		m.Blocks = append(m.Blocks, Context(fmt.Sprintf("Shared by <@%s> · `%s`", w.user.UserID, Escape(strings.TrimSpace(value)))))
+		// Post as the app where it is a member, then remove the private answer. (Slack turns an in_channel
+		// response to a private answer into a replacement of it, so response_url is only the fallback.)
+		if in.Channel.ID != "" {
+			pm := m
+			pm.Channel, pm.ResponseType = in.Channel.ID, ""
+			err := a.Slack.PostMessage(ctx, w.team.Token, pm)
+			if err == nil {
+				_ = a.Slack.Respond(ctx, in.ResponseURL, Message{DeleteOriginal: true})
+				return
+			}
+			a.log().Info("share", "err", err)
+		}
+		m.ResponseType = "in_channel"
 		if err := a.Slack.Respond(ctx, in.ResponseURL, m); err != nil {
 			// keep the private answer, and say why it could not be shared
-			a.log().Info("share", "err", err)
-			_ = a.Slack.Respond(ctx, in.ResponseURL, Message{ResponseType: "ephemeral", ReplaceOriginal: false,
+			a.log().Info("share by response_url", "err", err)
+			_ = a.Slack.Respond(ctx, in.ResponseURL, Message{ResponseType: "ephemeral",
 				Text: fmt.Sprintf("⚠️ I can't post in this conversation. In a channel, add me first with `/invite @%s`; a direct message between people does not allow apps to post.", a.Brand().Name)})
-			return
 		}
-		_ = a.Slack.Respond(ctx, in.ResponseURL, Message{DeleteOriginal: true})
 	case act.ActionID == "dm_pause":
 		if err := a.pauseToday(ctx, w); err != nil {
 			respond(errorReply(err), false)

@@ -447,23 +447,40 @@ func TestQuranAndPaging(t *testing.T) {
 func TestShareButtonPostsInChannel(t *testing.T) {
 	e := newQuranEnv(t)
 	e.install(t)
-	p := action("U1", "share", "/quran 1:1")
-	p["container"] = map[string]string{"type": "message"}
-	p["response_url"] = "https://hooks.slack.com/actions/x"
-	e.interact(t, p)
-	wait()
-	rs := e.sl.resps()
-	if len(rs) != 2 || rs[0].ResponseType != "in_channel" || !rs[1].DeleteOriginal {
-		t.Fatalf("share responses %s", dump(rs))
+	share := func(channel string) {
+		p := action("U1", "share", "/quran 1:1")
+		p["container"] = map[string]string{"type": "message"}
+		p["channel"] = map[string]string{"id": channel}
+		p["response_url"] = "https://hooks.slack.com/actions/x"
+		e.interact(t, p)
+		wait()
 	}
-	must(t, dump(rs[0]), "Shared by \\u003c@U1\\u003e")
+	// a channel the app is in: posted as the app, and the private answer removed
+	share("C1")
+	post := e.sl.lastPost()
+	if post.Channel != "C1" || post.ResponseType != "" {
+		t.Errorf("shared post %s", dump(post))
+	}
+	must(t, dump(post), "[en.sahih 1:1]", "Shared by \\u003c@U1\\u003e")
+	rs := e.sl.resps()
+	if len(rs) != 1 || !rs[0].DeleteOriginal {
+		t.Fatalf("responses %s", dump(rs))
+	}
 
-	// where Slack refuses the post, the private answer stays and the person is told why
-	e.sl.shareErr = "channel_not_found"
-	e.interact(t, p)
-	wait()
+	// a channel the app is not in: the response URL posts it, and the private answer is not deleted
+	e.sl.postErr = map[string]string{"C2": "not_in_channel", "D9": "channel_not_found"}
+	share("C2")
 	rs = e.sl.resps()
 	last := rs[len(rs)-1]
+	if last.ResponseType != "in_channel" || last.DeleteOriginal {
+		t.Errorf("fallback %s", dump(last))
+	}
+
+	// where Slack refuses that too, the private answer stays and the person is told why
+	e.sl.shareErr = "channel_not_found"
+	share("D9")
+	rs = e.sl.resps()
+	last = rs[len(rs)-1]
 	if last.DeleteOriginal || last.ReplaceOriginal {
 		t.Errorf("the private answer was removed: %s", dump(rs))
 	}
