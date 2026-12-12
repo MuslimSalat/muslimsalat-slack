@@ -310,15 +310,13 @@ Slack Marketplace, for each app:
    disclosure or bounty program, security contact info@globalquran.com.
 4. **Testing information**: done. Contact Basit, info@globalquran.com and the owner's phone; no account needed;
    walkthrough at [`slack/review/`](slack/review/); updates go to the private channel #salat-quran-test.
-5. **Automated checks**: three blockers for each app, then **Submit App for Review**:
+5. **Automated checks**: two blockers left for each app, then **Submit App for Review**:
    - fewer than **10 active workspaces** (the count can take 24 hours to update);
-   - fewer than **20 monthly active users** (can take 3 days to update);
-   - **TLS 1.2+ not verified** for every URL. The cause is Cloudflare, not the server: in the shared Terraform
-     (`git-private-apps/microservices/terraform/settings.tf`, `zone_settings`) both zones have
-     `min_tls_version = "1.0"`. Slack wants TLS 1.0 and 1.1 refused. Raising it to `"1.2"` is zone-wide (every
-     globalquran.com and muslimsalat.com host, the API included) and cuts off only very old clients (before
-     Android 4.4, IE 10, old curl/OpenSSL). Per-hostname TLS needs Cloudflare's paid Advanced Certificate Manager,
-     and the origin accepts only Cloudflare, so leaving the Slack hosts unproxied isn't an option.
+   - fewer than **20 monthly active users** (can take 3 days to update).
+
+   The third, **TLS 1.2+**, passes since 12 December 2026: both Cloudflare zones (globalquran.com, muslimsalat.com)
+   were raised from minimum TLS 1.0 to 1.2 in the dashboard, and the shared Terraform (`settings.tf`,
+   `zone_settings`) was changed to match. Plain `http://` API calls are unaffected.
 
 ### MuslimSalat
 
